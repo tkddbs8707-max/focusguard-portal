@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusGuard · 공식 배포 및 피드백 포털</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0c121f;
+      --card: #151f31;
+      --card2: #1c293f;
+      --accent: #4adebe;
+      --accent-dark: #08161d;
+      --text: #edf2fa;
+      --muted: #94a3b8;
+      --border: #28364e;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+      flex-wrap: wrap; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 10px; background: #070b14;
+      border: 1px solid var(--border); display: grid; place-items: center;
+    }
+    .brand h1 { font-size: 1.45rem; letter-spacing: 0.06em; color: var(--accent); }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: var(--card2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .badge.approved { color: var(--accent); border-color: rgba(74, 222, 190, 0.4); }
+    .badge.pending { color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }
+    .badge.rejected { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); }
+    .badge.admin { background: rgba(74, 222, 190, 0.14); color: var(--accent); }
+
+    button {
+      cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px;
+      font-weight: 700; font-size: 0.9rem; transition: 0.15s;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-dark); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid #3d4e67; }
+    .btn-secondary:hover:not(:disabled) { background: #243450; }
+    .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.4); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px; margin-bottom: 22px;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 10px;
+    }
+    .tab-btn.active { background: var(--card2); color: var(--accent); border-color: var(--accent); }
+
+    input, textarea, select {
+      width: 100%; background: #0d1523; color: var(--text);
+      border: 1px solid #33435e; border-radius: 8px; padding: 11px 13px;
+      font-size: 0.93rem; font-family: inherit; margin-bottom: 12px;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+
+    .auth-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start; }
+    @media (max-width: 780px) { .auth-grid { grid-template-columns: 1fr; } }
+
+    .feature-list { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
+    .feature-list li {
+      background: #0d1523; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-size: 0.9rem;
+    }
+    .feature-list strong { color: var(--accent); }
+
+    .release-box {
+      background: #0d1523; border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .hash-box {
+      font-family: Consolas, monospace; font-size: 0.8rem; background: #090f1a;
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      color: var(--muted); word-break: break-all; margin-top: 10px;
+    }
+    .shortcut-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px;
+    }
+    .shortcut-item {
+      background: #0d1523; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    kbd {
+      background: var(--card2); border: 1px solid #475b78; border-radius: 5px;
+      padding: 2px 7px; font-family: Consolas, monospace; font-size: 0.82rem; color: var(--accent);
+    }
+
+    .fb-item {
+      background: #0d1523; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; margin-bottom: 12px; display: flex; gap: 16px; align-items: flex-start;
+    }
+    .vote-box {
+      min-width: 58px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 6px; text-align: center; cursor: pointer;
+    }
+    .vote-box.voted { border-color: var(--accent); background: rgba(74, 222, 190, 0.1); color: var(--accent); }
+    .admin-reply {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(74, 222, 190, 0.08); border-left: 3px solid var(--accent); font-size: 0.88rem;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: var(--card2);
+      border: 1px solid var(--accent); color: var(--text); padding: 12px 18px;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 600; z-index: 999;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4); display: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 6V12C4 17.2 7.4 21.9 12 23C16.6 21.9 20 17.2 20 12V6L12 2Z" fill="#4ADEBE"/>
+            <path d="M9.5 8H15V10H11.7V11.8H14.5V13.7H11.7V17H9.5V8Z" fill="#08161D"/>
+          </svg>
+        </div>
+        <div>
+          <h1>FOCUSGUARD</h1>
+          <p>승인 회원 전용 배포 및 업데이트 피드백 포털</p>
+        </div>
+      </div>
+      <div class="user-bar" id="userBar"></div>
+    </header>
+
+    <!-- 1. 비로그인 화면 -->
+    <section id="authSection" class="auth-grid">
+      <div class="card">
+        <h2>창 선택 · 클릭 포커스 유지 유틸리티</h2>
+        <p class="muted">
+          FocusGuard는 선택한 Windows 창에 키보드 포커스를 유지하면서, 다른 창을 마우스로 클릭해 사용할 수 있도록 돕는 전용 유틸리티입니다.
+        </p>
+        <ul class="feature-list">
+          <li><strong>비공개 클로즈 베타 배포:</strong> 회원가입 후 관리자가 승인한 테스터에게만 최신 실행 파일과 패치 노트가 열립니다.</li>
+          <li><strong>실시간 업데이트 피드백:</strong> 사용 중 필요한 기능 개선이나 버그 제보를 남기고 다른 테스터들과 투표할 수 있습니다.</li>
+          <li><strong>빠른 전역 단축키 지원:</strong> Ctrl + Alt + F8~F12 조합으로 게임이나 작업 중에도 즉시 포커스 고정을 제어합니다.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="tabs" style="margin-bottom:14px;">
+          <button class="tab-btn active" id="modeLoginBtn" onclick="switchAuthMode('login')">로그인</button>
+          <button class="tab-btn" id="modeSignupBtn" onclick="switchAuthMode('signup')">회원가입 신청</button>
+        </div>
+        <form id="authForm" onsubmit="handleAuthSubmit(event)">
+          <div id="nicknameField" class="hidden">
+            <label>닉네임 (피드백 게시판 표시용)</label>
+            <input type="text" id="nicknameInput" placeholder="예: 테스터홍길동" />
+          </div>
+          <label>이메일 주소</label>
+          <input type="email" id="emailInput" required placeholder="name@example.com" />
+          <label>비밀번호 (6자 이상)</label>
+          <input type="password" id="passwordInput" required minlength="6" placeholder="••••••••" />
+          <button type="submit" class="btn-primary" style="width:100%;" id="authSubmitBtn">로그인</button>
+        </form>
+        <p class="muted" style="margin-top:12px; font-size:0.82rem;">
+          * 최초 1번째로 가입하는 계정은 자동으로 관리자 및 승인 완료 처리됩니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 로그인 후 메인 화면 -->
+    <section id="appSection" class="hidden">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="downloadTab" onclick="openTab('downloadTab')">다운로드 · 가이드</button>
+        <button class="tab-btn" data-tab="feedbackTab" onclick="openTab('feedbackTab')">업데이트 피드백</button>
+        <button class="tab-btn hidden" id="adminTabBtn" data-tab="adminTab" onclick="openTab('adminTab')">관리자 패널</button>
+      </div>
+
+      <!-- 탭 A: 다운로드 센터 -->
+      <div id="downloadTab">
+        <div id="pendingNotice" class="card hidden">
+          <h2 style="color:var(--warn);">승인 대기 중입니다</h2>
+          <p class="muted">
+            회원가입 신청이 정상 접수되었습니다. 관리자가 계정을 승인하면 이 화면에서 최신 FocusGuard 설치 파일과 해시 정보를 바로 다운로드할 수 있습니다.
+          </p>
+        </div>
+
+        <div id="rejectedNotice" class="card hidden">
+          <h2 style="color:var(--danger);">접근이 제한된 계정입니다</h2>
+          <p class="muted">
+            현재 계정은 클로즈 베타 다운로드 권한이 승인되지 않았습니다. 문의 사항은 배포자에게 전달해 주세요.
+          </p>
+        </div>
+
+        <div id="approvedDownloadArea" class="hidden">
+          <div class="card">
+            <h2>최신 버전 다운로드</h2>
+            <div id="releaseListContainer">
+              <p class="muted">등록된 배포 버전을 불러오는 중입니다...</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>전역 단축키 및 사용 안내</h2>
+            <p class="muted">압축을 모두 푼 뒤 <strong>FocusGuard.exe</strong>를 실행하세요. 창 제어를 위해 Windows 관리자 권한 확인 창이 표시됩니다.</p>
+            <div class="shortcut-grid">
+              <div class="shortcut-item"><kbd>Ctrl + Alt + F8</kbd><div class="muted" style="margin-top:6px;">클릭 유지 포커스 시작 / 중지</div></div>
+              <div class="shortcut-item"><kbd>Ctrl + Alt + F9</kbd><div class="muted" style="margin-top:6px;">포커스 고정 일시정지 / 재개</div></div>
+              <div class="shortcut-item"><kbd>Ctrl + Alt + F10</kbd><div class="muted" style="margin-top:6px;">선택한 창 항상 위 켜기 / 해제</div></div>
+              <div class="shortcut-item"><kbd>Ctrl + Alt + F12</kbd><div class="muted" style="margin-top:6px;">FocusGuard 프로그램 종료</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 탭 B: 피드백 게시판 -->
+      <div id="feedbackTab" class="hidden">
+        <div class="card">
+          <h2>새 업데이트 요청 · 피드백 남기기</h2>
+          <form onsubmit="submitFeedback(event)">
+            <div style="display:grid; grid-template-columns: 180px 1fr; gap: 12px;">
+              <div>
+                <label>분류</label>
+                <select id="fbCategory">
+                  <option value="기능 요청">기능 요청</option>
+                  <option value="버그 제보">버그 제보</option>
+                  <option value="사용성 개선">사용성 개선</option>
+                </select>
+              </div>
+              <div>
+                <label>제목</label>
+                <input type="text" id="fbTitle" required placeholder="예: 특정 게임 창에서 예외 창 체크 저장 기능 요청" />
+              </div>
+            </div>
+            <label>상세 내용 (Windows 버전, 재현 방법 등을 적어주시면 큰 도움이 됩니다)</label>
+            <textarea id="fbContent" rows="3" required placeholder="원하시는 기능이나 발견한 문제를 자세히 적어주세요."></textarea>
+            <button type="submit" class="btn-primary">피드백 등록하기</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>회원 피드백 목록</h2>
+          <div id="feedbackListContainer"><p class="muted">피드백을 불러오는 중입니다...</p></div>
+        </div>
+      </div>
+
+      <!-- 탭 C: 관리자 패널 -->
+      <div id="adminTab" class="hidden">
+        <div class="card">
+          <h2>새 버전 업로드 및 배포 등록</h2>
+          <form onsubmit="publishRelease(event)">
+            <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 12px;">
+              <div>
+                <label>버전 번호</label>
+                <input type="text" id="relVersion" required placeholder="예: v1.0.2" />
+              </div>
+              <div>
+                <label>배포 제목</label>
+                <input type="text" id="relTitle" required placeholder="예: FocusGuard 클로즈 베타 v1.0.2" />
+              </div>
+            </div>
+            <label>변경 내역 (패치 노트)</label>
+            <textarea id="relNotes" rows="3" required placeholder="- 예외 창 목록 자동 저장 추가&#10;- 단축키 안내 개선"></textarea>
+            <label>배포 ZIP 파일 선택 (SHA-256 해시는 자동 계산됩니다)</label>
+            <input type="file" id="relFile" accept=".zip,.exe" required />
+            <button type="submit" class="btn-primary" id="publishBtn">파일 업로드 및 배포 게시</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>가입 회원 승인 관리</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>닉네임</th>
+                  <th>이메일</th>
+                  <th>상태</th>
+                  <th>가입일</th>
+                  <th>권한 변경</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://ibrbgawptprqbvjmmuxt.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_q7REQTIHmEMT_gCiKBpfrA_RYDm6egY";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let authMode = "login";
+    let currentUser = null;
+    let currentProfile = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("modeLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("modeSignupBtn").classList.toggle("active", mode === "signup");
+      document.getElementById("nicknameField").classList.toggle("hidden", mode === "login");
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "로그인" : "회원가입 신청";
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const nickname = document.getElementById("nicknameInput").value.trim();
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
+
+      try {
+        if (authMode === "signup") {
+          const { error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { nickname: nickname || email.split("@")[0] } }
+          });
+          if (error) throw error;
+          showToast("회원가입이 완료되었습니다! 로그인 상태로 전환합니다.");
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          showToast("로그인되었습니다.");
+        }
+        await refreshSession();
+      } catch (err) {
+        alert("오류: " + (err.message || "요청을 처리하지 못했습니다."));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      renderUI();
+      showToast("로그아웃되었습니다.");
+    }
+
+    async function refreshSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session ? session.user : null;
+      if (currentUser) {
+        const { data } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+        currentProfile = data;
+      } else {
+        currentProfile = null;
+      }
+      renderUI();
+    }
+
+    function renderUI() {
+      const authSec = document.getElementById("authSection");
+      const appSec = document.getElementById("appSection");
+      const userBar = document.getElementById("userBar");
+
+      if (!currentUser || !currentProfile) {
+        authSec.classList.remove("hidden");
+        appSec.classList.add("hidden");
+        userBar.innerHTML = `<span class="badge">비로그인 상태</span>`;
+        return;
+      }
+
+      authSec.classList.add("hidden");
+      appSec.classList.remove("hidden");
+
+      const statusLabel = { approved: "승인 완료", pending: "승인 대기", rejected: "승인 거절" }[currentProfile.status] || currentProfile.status;
+      userBar.innerHTML = `
+        <span style="font-weight:700; font-size:0.9rem;">${escapeHtml(currentProfile.nickname)}</span>
+        <span class="badge ${currentProfile.status}">${statusLabel}</span>
+        ${currentProfile.is_admin ? `<span class="badge admin">관리자</span>` : ""}
+        <button class="btn-secondary btn-sm" onclick="handleLogout()">로그아웃</button>
+      `;
+
+      const isApproved = currentProfile.status === "approved" || currentProfile.is_admin;
+      document.getElementById("pendingNotice").classList.toggle("hidden", currentProfile.status !== "pending" || currentProfile.is_admin);
+      document.getElementById("rejectedNotice").classList.toggle("hidden", currentProfile.status !== "rejected" || currentProfile.is_admin);
+      document.getElementById("approvedDownloadArea").classList.toggle("hidden", !isApproved);
+      document.getElementById("adminTabBtn").classList.toggle("hidden", !currentProfile.is_admin);
+
+      if (isApproved) loadReleases();
+      loadFeedbacks();
+      if (currentProfile.is_admin) loadAdminUsers();
+    }
+
+    function openTab(tabId) {
+      ["downloadTab", "feedbackTab", "adminTab"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== tabId);
+      });
+      document.querySelectorAll(".tabs .tab-btn[data-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+    }
+
+    async function loadReleases() {
+      const container = document.getElementById("releaseListContainer");
+      const { data, error } = await sb.from("releases").select("*").order("created_at", { ascending: false });
+      if (error || !data || data.length === 0) {
+        container.innerHTML = `<p class="muted">아직 등록된 배포 파일이 없습니다. 관리자가 첫 버전을 업로드하면 여기에 표시됩니다.</p>`;
+        return;
+      }
+      container.innerHTML = data.map((r, idx) => `
+        <div class="release-box">
+          <div style="flex:1; min-width:240px;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="badge approved">${escapeHtml(r.version)}</span>
+              ${idx === 0 ? `<span class="badge admin">최신</span>` : ""}
+              <strong>${escapeHtml(r.title)}</strong>
+            </div>
+            <pre class="muted" style="white-space:pre-wrap; font-family:inherit; margin-top:6px;">${escapeHtml(r.notes)}</pre>
+            ${r.sha256 ? `<div class="hash-box">SHA-256: ${escapeHtml(r.sha256)}</div>` : ""}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn-primary" onclick="downloadRelease('${escapeHtml(r.file_path)}', '${escapeHtml(r.version)}')">다운로드</button>
+            ${r.sha256 ? `<button class="btn-secondary btn-sm" onclick="copyText('${escapeHtml(r.sha256)}')">해시 복사</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function downloadRelease(filePath, version) {
+      showToast("보안 다운로드 링크를 생성하는 중...");
+      const { data, error } = await sb.storage.from("releases").createSignedUrl(filePath, 60);
+      if (error || !data) {
+        alert("다운로드 권한이 없거나 파일을 찾을 수 없습니다: " + (error ? error.message : ""));
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = data.signedUrl;
+      a.download = filePath.split("/").pop() || `FocusGuard-${version}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    async function computeSha256(file) {
+      const buf = await file.arrayBuffer();
+      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function publishRelease(e) {
+      e.preventDefault();
+      const version = document.getElementById("relVersion").value.trim();
+      const title = document.getElementById("relTitle").value.trim();
+      const notes = document.getElementById("relNotes").value.trim();
+      const file = document.getElementById("relFile").files[0];
+      if (!file) return;
+
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true;
+      btn.textContent = "업로드 및 해시 계산 중...";
+
+      try {
+        const sha256 = await computeSha256(file);
+        const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const { error: upErr } = await sb.storage.from("releases").upload(safeName, file);
+        if (upErr) throw upErr;
+
+        const { error: dbErr } = await sb.from("releases").insert({
+          version, title, notes, sha256, file_path: safeName
+        });
+        if (dbErr) throw dbErr;
+
+        e.target.reset();
+        showToast(`${version} 버전이 성공적으로 게시되었습니다!`);
+        loadReleases();
+      } catch (err) {
+        alert("배포 업로드 실패: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "파일 업로드 및 배포 게시";
+      }
+    }
+
+    async function submitFeedback(e) {
+      e.preventDefault();
+      const category = document.getElementById("fbCategory").value;
+      const title = document.getElementById("fbTitle").value.trim();
+      const content = document.getElementById("fbContent").value.trim();
+
+      const { error } = await sb.from("feedbacks").insert({
+        user_id: currentUser.id,
+        author_nickname: currentProfile.nickname,
+        category,
+        title,
+        content
+      });
+      if (error) { alert("등록 실패: " + error.message); return; }
+      e.target.reset();
+      showToast("피드백이 등록되었습니다.");
+      loadFeedbacks();
+    }
+
+    async function loadFeedbacks() {
+      const container = document.getElementById("feedbackListContainer");
+      const { data, error } = await sb.from("feedbacks").select("*").order("created_at", { ascending: false });
+      if (error || !data || data.length === 0) {
+        container.innerHTML = `<p class="muted">아직 등록된 피드백이 없습니다. 첫 번째 의견을 남겨보세요!</p>`;
+        return;
+      }
+      container.innerHTML = data.map(fb => {
+        const votes = fb.votes || [];
+        const voted = votes.includes(currentUser.id);
+        return `
+          <div class="fb-item">
+            <div class="vote-box ${voted ? "voted" : ""}" onclick="toggleVote(${fb.id}, ${JSON.stringify(votes).replace(/"/g, "&quot;")})">
+              <div style="font-size:0.8rem;">▲</div>
+              <div style="font-weight:800; font-size:1rem;">${votes.length}</div>
+            </div>
+            <div style="flex:1;">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+                <span class="badge">${escapeHtml(fb.category)}</span>
+                <span class="badge approved">${escapeHtml(fb.status)}</span>
+                <strong>${escapeHtml(fb.title)}</strong>
+                <span class="muted" style="font-size:0.8rem;">· ${escapeHtml(fb.author_nickname)}</span>
+              </div>
+              <p class="muted" style="white-space:pre-wrap;">${escapeHtml(fb.content)}</p>
+              ${fb.admin_reply ? `<div class="admin-reply"><strong>개발자 답변:</strong> ${escapeHtml(fb.admin_reply)}</div>` : ""}
+              ${currentProfile.is_admin ? `
+                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn-secondary btn-sm" onclick="updateFeedbackAdmin(${fb.id}, '${escapeHtml(fb.status)}', '${escapeHtml(fb.admin_reply || "")}')">상태 / 답변 관리</button>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleVote(id, votes) {
+      const set = new Set(votes || []);
+      if (set.has(currentUser.id)) set.delete(currentUser.id);
+      else set.add(currentUser.id);
+      await sb.from("feedbacks").update({ votes: Array.from(set) }).eq("id", id);
+      loadFeedbacks();
+    }
+
+    async function updateFeedbackAdmin(id, currentStatus, currentReply) {
+      const newStatus = prompt("진행 상태를 입력하세요 (예: 검토 중, 개발 예정, 반영 완료, 보류):", currentStatus);
+      if (newStatus === null) return;
+      const newReply = prompt("회원에게 표시할 답변을 입력하세요 (비워두면 삭제):", currentReply);
+      if (newReply === null) return;
+      await sb.from("feedbacks").update({ status: newStatus.trim() || currentStatus, admin_reply: newReply.trim() || null }).eq("id", id);
+      showToast("피드백 상태가 업데이트되었습니다.");
+      loadFeedbacks();
+    }
+
+    async function loadAdminUsers() {
+      const tbody = document.getElementById("adminUsersBody");
+      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: true });
+      if (!data) return;
+      tbody.innerHTML = data.map(u => `
+        <tr>
+          <td>${escapeHtml(u.nickname)} ${u.is_admin ? `<span class="badge admin">관리자</span>` : ""}</td>
+          <td>${escapeHtml(u.email)}</td>
+          <td><span class="badge ${u.status}">${u.status}</span></td>
+          <td>${new Date(u.created_at).toLocaleDateString()}</td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn-primary btn-sm" onclick="setUserStatus('${u.id}', 'approved')">승인</button>
+            <button class="btn-secondary btn-sm" onclick="setUserStatus('${u.id}', 'pending')">대기</button>
+            <button class="btn-danger btn-sm" onclick="setUserStatus('${u.id}', 'rejected')">거절</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function setUserStatus(userId, status) {
+      const { error } = await sb.from("profiles").update({ status }).eq("id", userId);
+      if (error) { alert("변경 실패: " + error.message); return; }
+      showToast("회원 상태가 변경되었습니다.");
+      loadAdminUsers();
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+      showToast("SHA-256 해시가 복사되었습니다.");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    refreshSession();
+  </script>
+</body>
+</html>
