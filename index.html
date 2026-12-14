@@ -280,16 +280,16 @@
             <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 12px;">
               <div>
                 <label>버전 번호</label>
-                <input type="text" id="relVersion" required placeholder="예: v1.0.2" />
+                <input type="text" id="relVersion" required placeholder="예: v1.0.3" />
               </div>
               <div>
-                <label>배포 제목</label>
-                <input type="text" id="relTitle" required placeholder="예: FocusGuard 클로즈 베타 v1.0.2" />
+                <label>배포 제목 (다운로드 파일명으로 사용됩니다)</label>
+                <input type="text" id="relTitle" required placeholder="예: FocusGuard 클로즈 베타 v1.0.3" />
               </div>
             </div>
             <label>변경 내역 (패치 노트)</label>
             <textarea id="relNotes" rows="3" required placeholder="- 예외 창 목록 자동 저장 추가&#10;- 단축키 안내 개선"></textarea>
-            <label>배포 ZIP / EXE 파일 선택 (SHA-256 해시는 자동 계산되며 파일명 뒤에 버전이 붙습니다)</label>
+            <label>배포 ZIP / EXE 파일 선택 (SHA-256 해시는 자동 계산됩니다)</label>
             <input type="file" id="relFile" accept=".zip,.exe" required />
             <button type="submit" class="btn-primary" id="publishBtn">파일 업로드 및 배포 게시</button>
           </form>
@@ -327,6 +327,7 @@
     let authMode = "login";
     let currentUser = null;
     let currentProfile = null;
+    let releasesCache = [];
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -451,19 +452,42 @@
       });
     }
 
-    function buildVersionedFileName(originalName, version) {
-      const safeVer = String(version || "v1.0.0").trim().replace(/[^a-zA-Z0-9._-]/g, "_");
-      const cleanOrig = String(originalName || "FocusGuard.exe").replace(/^\d+_/, "").replace(/[^a-zA-Z0-9._-]/g, "_");
-      const dotIdx = cleanOrig.lastIndexOf(".");
+    function sanitizeFileBaseName(rawTitle, fallbackBase) {
+      const cleaned = String(rawTitle || fallbackBase || "FocusGuard")
+        .replace(/[\\/:*?"<>|]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned || fallbackBase || "FocusGuard";
+    }
+
+    function getFileExtension(filePath, fallbackExt = ".exe") {
+      const cleanPath = String(filePath || "").split("?")[0];
+      const dotIdx = cleanPath.lastIndexOf(".");
       if (dotIdx > 0) {
-        const base = cleanOrig.slice(0, dotIdx);
-        const ext = cleanOrig.slice(dotIdx);
-        if (base.endsWith("_" + safeVer) || base.endsWith("-" + safeVer)) {
-          return base + ext;
-        }
-        return `${base}_${safeVer}${ext}`;
+        const ext = cleanPath.slice(dotIdx).toLowerCase();
+        if (/^\.[a-z0-9]{1,8}$/.test(ext)) return ext;
       }
-      return `${cleanOrig}_${safeVer}`;
+      return fallbackExt;
+    }
+
+    function buildTitleDownloadName(title, version, filePath) {
+      const ext = getFileExtension(filePath, ".exe");
+      const baseTitle = sanitizeFileBaseName(title, `FocusGuard ${version || ""}`.trim());
+      if (baseTitle.toLowerCase().endsWith(ext)) {
+        return baseTitle;
+      }
+      return `${baseTitle}${ext}`;
+    }
+
+    function buildStorageObjectName(title, version, originalFileName) {
+      const ext = getFileExtension(originalFileName, ".exe");
+      const safeTitle = sanitizeFileBaseName(title, `FocusGuard_${version || "release"}`)
+        .replace(/[^a-zA-Z0-9가-힣._-]/g, "_");
+      const verTag = String(version || "").trim().replace(/[^a-zA-Z0-9._-]/g, "_");
+      const base = verTag && !safeTitle.toLowerCase().includes(verTag.toLowerCase())
+        ? `${safeTitle}_${verTag}`
+        : safeTitle;
+      return `${base}${ext}`;
     }
 
     async function loadReleases() {
@@ -471,9 +495,11 @@
       const isAdmin = Boolean(currentProfile && currentProfile.is_admin);
       const { data, error } = await sb.from("releases").select("*").order("created_at", { ascending: false });
       if (error || !data || data.length === 0) {
+        releasesCache = [];
         container.innerHTML = `<p class="muted">아직 등록된 배포 파일이 없습니다. 관리자가 첫 버전을 업로드하면 여기에 표시됩니다.</p>`;
         return;
       }
+      releasesCache = data;
       container.innerHTML = data.map((r, idx) => `
         <div class="release-box">
           <div style="flex:1; min-width:240px;">
@@ -486,38 +512,64 @@
             ${r.sha256 ? `<div class="hash-box">SHA-256: ${escapeHtml(r.sha256)}</div>` : ""}
           </div>
           <div style="display:flex; flex-direction:column; gap:8px;">
-            <button class="btn-primary" onclick="downloadRelease('${escapeHtml(r.file_path)}', '${escapeHtml(r.version)}')">다운로드</button>
+            <button class="btn-primary" onclick="downloadReleaseByIndex(${idx})">다운로드</button>
             ${r.sha256 ? `<button class="btn-secondary btn-sm" onclick="copyText('${escapeHtml(r.sha256)}')">해시 복사</button>` : ""}
-            ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteRelease(${r.id}, '${escapeHtml(r.file_path || "")}', '${escapeHtml(r.version)}')">삭제</button>` : ""}
+            ${isAdmin ? `<button class="btn-danger btn-sm" id="delRelBtn_${idx}" onclick="deleteReleaseByIndex(${idx})">삭제</button>` : ""}
           </div>
         </div>
       `).join("");
     }
 
-    async function deleteRelease(id, filePath, version) {
-      if (!currentProfile || !currentProfile.is_admin) return;
-      const ok = confirm(`${version} 배포 버전을 삭제하시겠습니까?\n다운로드 목록과 저장된 파일이 제거됩니다.`);
+    async function deleteReleaseByIndex(idx) {
+      const r = releasesCache[idx];
+      if (!r || !currentProfile || !currentProfile.is_admin) {
+        alert("관리자 권한이 없거나 대상 항목을 찾을 수 없습니다.");
+        return;
+      }
+
+      const ok = confirm(`${r.version} (${r.title}) 배포 버전을 삭제하시겠습니까?\n다운로드 목록과 저장된 파일이 제거됩니다.`);
       if (!ok) return;
 
-      showToast(`${version} 버전을 삭제하는 중...`);
-      try {
-        if (filePath) {
-          await sb.storage.from("releases").remove([filePath]);
-        }
-        const { error } = await sb.from("releases").delete().eq("id", id);
-        if (error) throw error;
+      const btn = document.getElementById(`delRelBtn_${idx}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "삭제 중...";
+      }
 
-        showToast(`${version} 버전이 삭제되었습니다.`);
-        loadReleases();
+      showToast(`${r.version} 버전을 삭제하는 중...`);
+      try {
+        if (r.file_path) {
+          await sb.storage.from("releases").remove([r.file_path]);
+        }
+
+        const { data: deletedRows, error } = await sb
+          .from("releases")
+          .delete()
+          .eq("id", r.id)
+          .select();
+
+        if (error) throw error;
+        if (!deletedRows || deletedRows.length === 0) {
+          throw new Error("DB에서 삭제된 행이 없습니다. Supabase releases 테이블의 DELETE 정책(RLS)을 확인해 주세요.");
+        }
+
+        showToast(`${r.version} 버전이 삭제되었습니다.`);
+        await loadReleases();
       } catch (err) {
         alert("삭제 실패: " + (err.message || "배포 항목을 지우지 못했습니다."));
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "삭제";
+        }
       }
     }
 
-    async function downloadRelease(filePath, version) {
+    async function downloadReleaseByIndex(idx) {
+      const r = releasesCache[idx];
+      if (!r) return;
       showToast("보안 다운로드 링크를 생성하는 중...");
-      const downloadName = buildVersionedFileName(filePath, version);
-      const { data, error } = await sb.storage.from("releases").createSignedUrl(filePath, 60, {
+      const downloadName = buildTitleDownloadName(r.title, r.version, r.file_path);
+      const { data, error } = await sb.storage.from("releases").createSignedUrl(r.file_path, 60, {
         download: downloadName
       });
       if (error || !data) {
@@ -552,17 +604,17 @@
 
       try {
         const sha256 = await computeSha256(file);
-        const versionedName = buildVersionedFileName(file.name, version);
-        const { error: upErr } = await sb.storage.from("releases").upload(versionedName, file, { upsert: true });
+        const storageName = buildStorageObjectName(title, version, file.name);
+        const { error: upErr } = await sb.storage.from("releases").upload(storageName, file, { upsert: true });
         if (upErr) throw upErr;
 
         const { error: dbErr } = await sb.from("releases").insert({
-          version, title, notes, sha256, file_path: versionedName
+          version, title, notes, sha256, file_path: storageName
         });
         if (dbErr) throw dbErr;
 
         e.target.reset();
-        showToast(`${version} 버전(${versionedName})이 성공적으로 게시되었습니다!`);
+        showToast(`${title} 배포가 성공적으로 게시되었습니다!`);
         loadReleases();
       } catch (err) {
         alert("배포 업로드 실패: " + err.message);
