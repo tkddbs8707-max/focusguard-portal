@@ -17,6 +17,7 @@
       --border: #28364e;
       --danger: #f87171;
       --warn: #fbbf24;
+      --info: #60a5fa;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -47,6 +48,7 @@
     .badge.approved { color: var(--accent); border-color: rgba(74, 222, 190, 0.4); }
     .badge.pending { color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }
     .badge.rejected { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); }
+    .badge.info { color: var(--info); border-color: rgba(96, 165, 250, 0.4); }
     .badge.admin { background: rgba(74, 222, 190, 0.14); color: var(--accent); }
 
     button {
@@ -90,6 +92,21 @@
     }
     input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+
+    .status-select {
+      width: auto;
+      min-width: 112px;
+      margin-bottom: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--card2);
+      color: var(--accent);
+      border: 1px solid rgba(74, 222, 190, 0.45);
+      cursor: pointer;
+    }
+    .status-select:hover { border-color: var(--accent); }
 
     .auth-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start; }
     @media (max-width: 780px) { .auth-grid { grid-template-columns: 1fr; } }
@@ -177,6 +194,7 @@
     .admin-reply {
       margin-top: 10px; padding: 10px 12px; border-radius: 8px;
       background: rgba(74, 222, 190, 0.08); border-left: 3px solid var(--accent); font-size: 0.88rem;
+      white-space: pre-wrap;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
@@ -189,7 +207,7 @@
       padding: 20px; z-index: 1000;
     }
     .modal-card {
-      width: 100%; max-width: 420px; background: var(--card);
+      width: 100%; max-width: 440px; background: var(--card);
       border: 1px solid var(--border); border-radius: 14px; padding: 24px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
@@ -618,6 +636,22 @@
     </div>
   </div>
 
+  <!-- 관리자 답변 작성 모달 -->
+  <div class="modal-backdrop hidden" id="replyModal" onclick="handleReplyBackdropClick(event)">
+    <div class="modal-card">
+      <h2 style="margin-bottom:8px;">개발자 답변 작성</h2>
+      <p class="muted" id="replyModalTitle" style="margin-bottom:14px;"></p>
+      <form onsubmit="handleReplySubmit(event)">
+        <label>회원에게 표시할 답변 (비워두고 저장하면 답변이 삭제됩니다)</label>
+        <textarea id="replyContentInput" rows="4" placeholder="예: 다음 v1.0.5 패치에 예외 창 자동 저장 기능으로 반영 예정입니다."></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeReplyModal()">취소</button>
+          <button type="submit" class="btn-primary" id="replySaveBtn">답변 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -626,11 +660,14 @@
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const FEEDBACK_STATUS_OPTIONS = ["접수됨", "검토 중", "개발 예정", "반영 완료", "보류"];
+
     let authMode = "login";
     let currentUser = null;
     let currentProfile = null;
     let releasesCache = [];
     let feedbacksCache = [];
+    let editingReplyFeedbackId = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -651,6 +688,14 @@
         hour: "2-digit",
         minute: "2-digit"
       });
+    }
+
+    function getStatusBadgeClass(statusText) {
+      if (statusText === "반영 완료") return "approved";
+      if (statusText === "개발 예정") return "info";
+      if (statusText === "검토 중") return "pending";
+      if (statusText === "보류") return "rejected";
+      return "approved";
     }
 
     function canWriteFeedback() {
@@ -681,6 +726,53 @@
     function handleBackdropClick(e) {
       if (e.target && e.target.id === "nicknameModal") {
         closeNicknameModal();
+      }
+    }
+
+    function openReplyModalByIndex(idx) {
+      const fb = feedbacksCache[idx];
+      if (!fb || !currentProfile || !currentProfile.is_admin) return;
+      editingReplyFeedbackId = fb.id;
+      document.getElementById("replyModalTitle").textContent = `대상 글: ${fb.title}`;
+      document.getElementById("replyContentInput").value = fb.admin_reply || "";
+      document.getElementById("replyModal").classList.remove("hidden");
+      document.getElementById("replyContentInput").focus();
+    }
+
+    function closeReplyModal() {
+      document.getElementById("replyModal").classList.add("hidden");
+      editingReplyFeedbackId = null;
+    }
+
+    function handleReplyBackdropClick(e) {
+      if (e.target && e.target.id === "replyModal") {
+        closeReplyModal();
+      }
+    }
+
+    async function handleReplySubmit(e) {
+      e.preventDefault();
+      if (!editingReplyFeedbackId || !currentProfile || !currentProfile.is_admin) return;
+      const btn = document.getElementById("replySaveBtn");
+      const newReply = document.getElementById("replyContentInput").value.trim();
+      btn.disabled = true;
+      btn.textContent = "저장 중...";
+
+      try {
+        const { error } = await sb
+          .from("feedbacks")
+          .update({ admin_reply: newReply || null })
+          .eq("id", editingReplyFeedbackId);
+
+        if (error) throw error;
+        closeReplyModal();
+        showToast("개발자 답변이 저장되었습니다.");
+        await loadFeedbacks();
+      } catch (err) {
+        alert("답변 저장 실패: " + (err.message || "요청을 처리하지 못했습니다."));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "답변 저장";
       }
     }
 
@@ -788,6 +880,7 @@
 
     async function handleLogout() {
       closeNicknameModal();
+      closeReplyModal();
       await sb.auth.signOut();
       currentUser = null;
       currentProfile = null;
@@ -1081,6 +1174,22 @@
       loadFeedbacks();
     }
 
+    async function changeFeedbackStatus(id, newStatus) {
+      if (!currentProfile || !currentProfile.is_admin) return;
+      const { error } = await sb
+        .from("feedbacks")
+        .update({ status: newStatus })
+        .eq("id", id);
+
+      if (error) {
+        alert("상태 변경 실패: " + error.message);
+        loadFeedbacks();
+        return;
+      }
+      showToast(`진행 상태가 "${newStatus}"(으)로 변경되었습니다.`);
+      loadFeedbacks();
+    }
+
     async function deleteFeedbackByIndex(idx) {
       const fb = feedbacksCache[idx];
       if (!fb || !currentUser) return;
@@ -1123,10 +1232,23 @@
         return;
       }
       feedbacksCache = data;
+      const isAdmin = Boolean(currentProfile && currentProfile.is_admin);
+
       container.innerHTML = data.map((fb, idx) => {
         const votes = fb.votes || [];
         const voted = currentUser ? votes.includes(currentUser.id) : false;
-        const canDelete = Boolean(currentUser && (fb.user_id === currentUser.id || (currentProfile && currentProfile.is_admin)));
+        const canDelete = Boolean(currentUser && (fb.user_id === currentUser.id || isAdmin));
+        const currentStatus = fb.status || "접수됨";
+        const optionsList = FEEDBACK_STATUS_OPTIONS.includes(currentStatus)
+          ? FEEDBACK_STATUS_OPTIONS
+          : [currentStatus, ...FEEDBACK_STATUS_OPTIONS];
+
+        const statusControlHtml = isAdmin
+          ? `<select class="status-select" aria-label="진행 상태 선택" onchange="changeFeedbackStatus(${fb.id}, this.value)">
+              ${optionsList.map(opt => `<option value="${escapeHtml(opt)}" ${opt === currentStatus ? "selected" : ""}>${escapeHtml(opt)}</option>`).join("")}
+            </select>`
+          : `<span class="badge ${getStatusBadgeClass(currentStatus)}">${escapeHtml(currentStatus)}</span>`;
+
         return `
           <div class="fb-item">
             <div class="vote-box ${voted ? "voted" : ""}" onclick="toggleVote(${fb.id}, ${JSON.stringify(votes).replace(/"/g, "&quot;")})">
@@ -1136,15 +1258,15 @@
             <div style="flex:1;">
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
                 <span class="badge">${escapeHtml(fb.category)}</span>
-                <span class="badge approved">${escapeHtml(fb.status)}</span>
+                ${statusControlHtml}
                 <strong>${escapeHtml(fb.title)}</strong>
                 <span class="muted" style="font-size:0.8rem;">· ${escapeHtml(fb.author_nickname)}</span>
               </div>
               <p class="muted" style="white-space:pre-wrap;">${escapeHtml(fb.content)}</p>
               ${fb.admin_reply ? `<div class="admin-reply"><strong>개발자 답변:</strong> ${escapeHtml(fb.admin_reply)}</div>` : ""}
               <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                ${currentProfile && currentProfile.is_admin ? `
-                  <button class="btn-secondary btn-sm" onclick="updateFeedbackAdmin(${fb.id}, '${escapeHtml(fb.status)}', '${escapeHtml(fb.admin_reply || "")}')">상태 / 답변 관리</button>
+                ${isAdmin ? `
+                  <button class="btn-secondary btn-sm" onclick="openReplyModalByIndex(${idx})">${fb.admin_reply ? "답변 수정" : "답변 작성"}</button>
                 ` : ""}
                 ${canDelete ? `
                   <button class="btn-danger btn-sm" onclick="deleteFeedbackByIndex(${idx})">삭제</button>
@@ -1162,16 +1284,6 @@
       if (set.has(currentUser.id)) set.delete(currentUser.id);
       else set.add(currentUser.id);
       await sb.from("feedbacks").update({ votes: Array.from(set) }).eq("id", id);
-      loadFeedbacks();
-    }
-
-    async function updateFeedbackAdmin(id, currentStatus, currentReply) {
-      const newStatus = prompt("진행 상태를 입력하세요 (예: 검토 중, 개발 예정, 반영 완료, 보류):", currentStatus);
-      if (newStatus === null) return;
-      const newReply = prompt("회원에게 표시할 답변을 입력하세요 (비워두면 삭제):", currentReply);
-      if (newReply === null) return;
-      await sb.from("feedbacks").update({ status: newStatus.trim() || currentStatus, admin_reply: newReply.trim() || null }).eq("id", id);
-      showToast("피드백 상태가 업데이트되었습니다.");
       loadFeedbacks();
     }
 
