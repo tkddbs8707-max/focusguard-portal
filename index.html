@@ -352,20 +352,23 @@
       btn.disabled = true;
 
       try {
+        let userObj = null;
         if (authMode === "signup") {
-          const { error } = await sb.auth.signUp({
+          const { data, error } = await sb.auth.signUp({
             email,
             password,
             options: { data: { nickname: nickname || email.split("@")[0] } }
           });
           if (error) throw error;
-          showToast("회원가입이 완료되었습니다! 로그인 상태로 전환합니다.");
+          userObj = data?.user || null;
+          showToast("회원가입이 완료되었습니다!");
         } else {
-          const { error } = await sb.auth.signInWithPassword({ email, password });
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
           if (error) throw error;
+          userObj = data?.user || null;
           showToast("로그인되었습니다.");
         }
-        await refreshSession();
+        await refreshSession(userObj);
       } catch (err) {
         alert("오류: " + (err.message || "요청을 처리하지 못했습니다."));
       } finally {
@@ -381,20 +384,22 @@
       showToast("로그아웃되었습니다.");
     }
 
-    async function refreshSession() {
-      const { data: { session } } = await sb.auth.getSession();
-      currentUser = session ? session.user : null;
+    async function refreshSession(passedUser = null) {
+      let user = passedUser;
+      if (!user) {
+        const { data } = await sb.auth.getUser();
+        user = data?.user || null;
+      }
+      currentUser = user;
+
       if (currentUser) {
-        const { data, error } = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
-        if (error) {
-          alert("프로필 조회 오류: " + error.message);
-        }
+        const { data } = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
         currentProfile = data || {
           id: currentUser.id,
           email: currentUser.email,
           nickname: currentUser.user_metadata?.nickname || currentUser.email.split("@")[0],
-          status: "approved",
-          is_admin: true
+          status: currentUser.email === "tkddbs8707@naver.com" ? "approved" : "pending",
+          is_admin: currentUser.email === "tkddbs8707@naver.com"
         };
       } else {
         currentProfile = null;
