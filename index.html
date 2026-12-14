@@ -564,21 +564,37 @@
     async function downloadReleaseByIndex(idx) {
       const r = releasesCache[idx];
       if (!r) return;
-      showToast("보안 다운로드 링크를 생성하는 중...");
+      showToast("파일을 준비하는 중...");
       const downloadName = buildTitleDownloadName(r.title, r.version, r.file_path);
       const { data, error } = await sb.storage.from("releases").createSignedUrl(r.file_path, 60, {
         download: downloadName
       });
-      if (error || !data) {
+      if (error || !data || !data.signedUrl) {
         alert("다운로드 권한이 없거나 파일을 찾을 수 없습니다: " + (error ? error.message : ""));
         return;
       }
-      const a = document.createElement("a");
-      a.href = data.signedUrl;
-      a.download = downloadName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+
+      try {
+        const res = await fetch(data.signedUrl);
+        if (!res.ok) throw new Error("파일 응답 오류 (" + res.status + ")");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = downloadName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+        showToast(`${downloadName} 다운로드를 시작합니다.`);
+      } catch {
+        const a = document.createElement("a");
+        a.href = data.signedUrl;
+        a.download = downloadName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
     }
 
     async function computeSha256(file) {
