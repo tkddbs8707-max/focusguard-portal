@@ -456,15 +456,17 @@
           throw authMetaError;
         }
 
-        const { data: updatedProfile, error: profileError } = await sb
+        const { data: updatedRows, error: profileError } = await sb
           .from("profiles")
           .update({ nickname: newNickname })
           .eq("id", activeUser.id)
-          .select()
-          .maybeSingle();
+          .select();
 
         if (profileError) {
           throw profileError;
+        }
+        if (!updatedRows || updatedRows.length === 0) {
+          throw new Error("프로필 닉네임이 DB에 반영되지 않았습니다. Supabase profiles 테이블의 UPDATE 정책(RLS)을 확인해 주세요.");
         }
 
         await sb
@@ -473,16 +475,13 @@
           .eq("user_id", activeUser.id);
 
         currentUser = activeUser;
-        if (updatedProfile) {
-          currentProfile = updatedProfile;
-        } else {
-          currentProfile = { ...(currentProfile || {}), nickname: newNickname };
-        }
+        currentProfile = updatedRows[0];
 
         closeNicknameModal();
         renderUI();
+        await loadFeedbacks();
         if (currentProfile.is_admin) {
-          loadAdminUsers();
+          await loadAdminUsers();
         }
         showToast("비밀번호 확인 후 닉네임이 변경되었습니다.");
       } catch (err) {
@@ -603,6 +602,9 @@
       document.querySelectorAll(".tabs .tab-btn[data-tab]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabId);
       });
+      if (tabId === "adminTab" && currentProfile && currentProfile.is_admin) {
+        loadAdminUsers();
+      }
     }
 
     function sanitizeFileBaseName(rawTitle, fallbackBase) {
