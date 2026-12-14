@@ -243,7 +243,7 @@
 
       <!-- 탭 B: 피드백 게시판 -->
       <div id="feedbackTab" class="hidden">
-        <div class="card">
+        <div class="card" id="feedbackFormCard">
           <h2>새 업데이트 요청 · 피드백 남기기</h2>
           <form onsubmit="submitFeedback(event)">
             <div style="display:grid; grid-template-columns: 180px 1fr; gap: 12px;">
@@ -264,6 +264,13 @@
             <textarea id="fbContent" rows="3" required placeholder="원하시는 기능이나 발견한 문제를 자세히 적어주세요."></textarea>
             <button type="submit" class="btn-primary">피드백 등록하기</button>
           </form>
+        </div>
+
+        <div class="card hidden" id="feedbackLockedNotice">
+          <h2 style="color:var(--warn);">승인 완료 회원 전용 작성</h2>
+          <p class="muted">
+            회원가입 승인이 완료된 회원만 새 피드백을 작성할 수 있습니다. 관리자 승인 후 피드백 등록 폼이 열립니다.
+          </p>
         </div>
 
         <div class="card">
@@ -296,7 +303,7 @@
         </div>
 
         <div class="card">
-          <h2>가입 회원 승인 관리</h2>
+          <h2>가입 회원 승인 및 관리자 권한 관리</h2>
           <div style="overflow-x:auto;">
             <table>
               <thead>
@@ -305,7 +312,8 @@
                   <th>이메일</th>
                   <th>상태</th>
                   <th>가입일</th>
-                  <th>권한 변경</th>
+                  <th>승인 상태</th>
+                  <th>관리자 권한</th>
                 </tr>
               </thead>
               <tbody id="adminUsersBody"></tbody>
@@ -328,6 +336,7 @@
     let currentUser = null;
     let currentProfile = null;
     let releasesCache = [];
+    let feedbacksCache = [];
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -335,6 +344,10 @@
       el.style.display = "block";
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function canWriteFeedback() {
+      return Boolean(currentProfile && (currentProfile.status === "approved" || currentProfile.is_admin));
     }
 
     function switchAuthMode(mode) {
@@ -437,6 +450,10 @@
       document.getElementById("rejectedNotice").classList.toggle("hidden", currentProfile.status !== "rejected" || currentProfile.is_admin);
       document.getElementById("approvedDownloadArea").classList.toggle("hidden", !isApproved);
       document.getElementById("adminTabBtn").classList.toggle("hidden", !currentProfile.is_admin);
+
+      const allowFeedbackWrite = canWriteFeedback();
+      document.getElementById("feedbackFormCard").classList.toggle("hidden", !allowFeedbackWrite);
+      document.getElementById("feedbackLockedNotice").classList.toggle("hidden", allowFeedbackWrite);
 
       if (isApproved) loadReleases();
       loadFeedbacks();
@@ -639,6 +656,11 @@
 
     async function submitFeedback(e) {
       e.preventDefault();
+      if (!canWriteFeedback()) {
+        alert("승인 완료된 회원만 피드백을 작성할 수 있습니다.");
+        return;
+      }
+
       const category = document.getElementById("fbCategory").value;
       const title = document.getElementById("fbTitle").value.trim();
       const content = document.getElementById("fbContent").value.trim();
@@ -656,16 +678,52 @@
       loadFeedbacks();
     }
 
+    async function deleteFeedbackByIndex(idx) {
+      const fb = feedbacksCache[idx];
+      if (!fb || !currentUser) return;
+
+      const isOwner = fb.user_id === currentUser.id;
+      const isAdmin = Boolean(currentProfile && currentProfile.is_admin);
+      if (!isOwner && !isAdmin) {
+        alert("삭제 권한이 없습니다.");
+        return;
+      }
+
+      const ok = confirm(`"${fb.title}" 피드백을 삭제하시겠습니까?`);
+      if (!ok) return;
+
+      const { data: deletedRows, error } = await sb
+        .from("feedbacks")
+        .delete()
+        .eq("id", fb.id)
+        .select();
+
+      if (error) {
+        alert("삭제 실패: " + error.message);
+        return;
+      }
+      if (!deletedRows || deletedRows.length === 0) {
+        alert("삭제된 항목이 없습니다. Supabase feedbacks 테이블의 DELETE 정책을 확인해 주세요.");
+        return;
+      }
+
+      showToast("피드백이 삭제되었습니다.");
+      loadFeedbacks();
+    }
+
     async function loadFeedbacks() {
       const container = document.getElementById("feedbackListContainer");
       const { data, error } = await sb.from("feedbacks").select("*").order("created_at", { ascending: false });
       if (error || !data || data.length === 0) {
+        feedbacksCache = [];
         container.innerHTML = `<p class="muted">아직 등록된 피드백이 없습니다. 첫 번째 의견을 남겨보세요!</p>`;
         return;
       }
-      container.innerHTML = data.map(fb => {
+      feedbacksCache = data;
+      container.innerHTML = data.map((fb, idx) => {
         const votes = fb.votes || [];
-        const voted = votes.includes(currentUser.id);
+        const voted = currentUser ? votes.includes(currentUser.id) : false;
+        const canDelete = Boolean(currentUser && (fb.user_id === currentUser.id || (currentProfile && currentProfile.is_admin)));
         return `
           <div class="fb-item">
             <div class="vote-box ${voted ? "voted" : ""}" onclick="toggleVote(${fb.id}, ${JSON.stringify(votes).replace(/"/g, "&quot;")})">
@@ -681,11 +739,14 @@
               </div>
               <p class="muted" style="white-space:pre-wrap;">${escapeHtml(fb.content)}</p>
               ${fb.admin_reply ? `<div class="admin-reply"><strong>개발자 답변:</strong> ${escapeHtml(fb.admin_reply)}</div>` : ""}
-              ${currentProfile.is_admin ? `
-                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                ${currentProfile && currentProfile.is_admin ? `
                   <button class="btn-secondary btn-sm" onclick="updateFeedbackAdmin(${fb.id}, '${escapeHtml(fb.status)}', '${escapeHtml(fb.admin_reply || "")}')">상태 / 답변 관리</button>
-                </div>
-              ` : ""}
+                ` : ""}
+                ${canDelete ? `
+                  <button class="btn-danger btn-sm" onclick="deleteFeedbackByIndex(${idx})">삭제</button>
+                ` : ""}
+              </div>
             </div>
           </div>
         `;
@@ -693,6 +754,7 @@
     }
 
     async function toggleVote(id, votes) {
+      if (!currentUser) return;
       const set = new Set(votes || []);
       if (set.has(currentUser.id)) set.delete(currentUser.id);
       else set.add(currentUser.id);
@@ -720,10 +782,18 @@
           <td>${escapeHtml(u.email)}</td>
           <td><span class="badge ${u.status}">${u.status}</span></td>
           <td>${new Date(u.created_at).toLocaleDateString()}</td>
-          <td style="display:flex; gap:6px;">
-            <button class="btn-primary btn-sm" onclick="setUserStatus('${u.id}', 'approved')">승인</button>
-            <button class="btn-secondary btn-sm" onclick="setUserStatus('${u.id}', 'pending')">대기</button>
-            <button class="btn-danger btn-sm" onclick="setUserStatus('${u.id}', 'rejected')">거절</button>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-primary btn-sm" onclick="setUserStatus('${u.id}', 'approved')">승인</button>
+              <button class="btn-secondary btn-sm" onclick="setUserStatus('${u.id}', 'pending')">대기</button>
+              <button class="btn-danger btn-sm" onclick="setUserStatus('${u.id}', 'rejected')">거절</button>
+            </div>
+          </td>
+          <td>
+            ${u.is_admin
+              ? `<button class="btn-secondary btn-sm" onclick="setUserAdminRole('${u.id}', false, '${escapeHtml(u.email)}')">관리자 해제</button>`
+              : `<button class="btn-primary btn-sm" onclick="setUserAdminRole('${u.id}', true, '${escapeHtml(u.email)}')">관리자 부여</button>`
+            }
           </td>
         </tr>
       `).join("");
@@ -732,8 +802,25 @@
     async function setUserStatus(userId, status) {
       const { error } = await sb.from("profiles").update({ status }).eq("id", userId);
       if (error) { alert("변경 실패: " + error.message); return; }
-      showToast("회원 상태가 변경되었습니다.");
+      showToast("회원 승인 상태가 변경되었습니다.");
       loadAdminUsers();
+    }
+
+    async function setUserAdminRole(userId, makeAdmin, emailText) {
+      const actionLabel = makeAdmin ? "관리자 권한 부여" : "관리자 권한 해제";
+      const ok = confirm(`${emailText} 계정에 ${actionLabel}를 적용하시겠습니까?`);
+      if (!ok) return;
+
+      const updatePayload = makeAdmin ? { is_admin: true, status: "approved" } : { is_admin: false };
+      const { error } = await sb.from("profiles").update(updatePayload).eq("id", userId);
+      if (error) { alert("권한 변경 실패: " + error.message); return; }
+
+      showToast(`${emailText} 계정의 ${actionLabel}가 완료되었습니다.`);
+      if (currentUser && currentUser.id === userId) {
+        await refreshSession(currentUser);
+      } else {
+        loadAdminUsers();
+      }
     }
 
     function copyText(text) {
