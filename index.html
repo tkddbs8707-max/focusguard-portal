@@ -484,7 +484,7 @@
       const safeVer = String(version || "release")
         .trim()
         .replace(/[^a-zA-Z0-9._-]/g, "_") || "release";
-      return `FocusGuard_${safeVer}_${Date.now()}${ext}`;
+      return `FocusGuard_${safeVer}${ext}`;
     }
 
     async function loadReleases() {
