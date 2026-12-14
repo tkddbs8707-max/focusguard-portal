@@ -59,6 +59,7 @@
     .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid #3d4e67; }
     .btn-secondary:hover:not(:disabled) { background: #243450; }
     .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.4); }
+    .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.25); }
     .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
     .card {
@@ -467,6 +468,7 @@
 
     async function loadReleases() {
       const container = document.getElementById("releaseListContainer");
+      const isAdmin = Boolean(currentProfile && currentProfile.is_admin);
       const { data, error } = await sb.from("releases").select("*").order("created_at", { ascending: false });
       if (error || !data || data.length === 0) {
         container.innerHTML = `<p class="muted">아직 등록된 배포 파일이 없습니다. 관리자가 첫 버전을 업로드하면 여기에 표시됩니다.</p>`;
@@ -486,9 +488,30 @@
           <div style="display:flex; flex-direction:column; gap:8px;">
             <button class="btn-primary" onclick="downloadRelease('${escapeHtml(r.file_path)}', '${escapeHtml(r.version)}')">다운로드</button>
             ${r.sha256 ? `<button class="btn-secondary btn-sm" onclick="copyText('${escapeHtml(r.sha256)}')">해시 복사</button>` : ""}
+            ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteRelease(${r.id}, '${escapeHtml(r.file_path || "")}', '${escapeHtml(r.version)}')">삭제</button>` : ""}
           </div>
         </div>
       `).join("");
+    }
+
+    async function deleteRelease(id, filePath, version) {
+      if (!currentProfile || !currentProfile.is_admin) return;
+      const ok = confirm(`${version} 배포 버전을 삭제하시겠습니까?\n다운로드 목록과 저장된 파일이 제거됩니다.`);
+      if (!ok) return;
+
+      showToast(`${version} 버전을 삭제하는 중...`);
+      try {
+        if (filePath) {
+          await sb.storage.from("releases").remove([filePath]);
+        }
+        const { error } = await sb.from("releases").delete().eq("id", id);
+        if (error) throw error;
+
+        showToast(`${version} 버전이 삭제되었습니다.`);
+        loadReleases();
+      } catch (err) {
+        alert("삭제 실패: " + (err.message || "배포 항목을 지우지 못했습니다."));
+      }
     }
 
     async function downloadRelease(filePath, version) {
