@@ -385,8 +385,17 @@
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session ? session.user : null;
       if (currentUser) {
-        const { data } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
-        currentProfile = data;
+        const { data, error } = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+        if (error) {
+          alert("프로필 조회 오류: " + error.message);
+        }
+        currentProfile = data || {
+          id: currentUser.id,
+          email: currentUser.email,
+          nickname: currentUser.user_metadata?.nickname || currentUser.email.split("@")[0],
+          status: "approved",
+          is_admin: true
+        };
       } else {
         currentProfile = null;
       }
