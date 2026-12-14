@@ -280,11 +280,11 @@
             <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 12px;">
               <div>
                 <label>버전 번호</label>
-                <input type="text" id="relVersion" required placeholder="예: v1.0.3" />
+                <input type="text" id="relVersion" required placeholder="예: v1.0.4" />
               </div>
               <div>
                 <label>배포 제목 (다운로드 파일명으로 사용됩니다)</label>
-                <input type="text" id="relTitle" required placeholder="예: FocusGuard 클로즈 베타 v1.0.3" />
+                <input type="text" id="relTitle" required placeholder="예: FocusGuard 클로즈 베타 v1.0.4" />
               </div>
             </div>
             <label>변경 내역 (패치 노트)</label>
@@ -479,15 +479,12 @@
       return `${baseTitle}${ext}`;
     }
 
-    function buildStorageObjectName(title, version, originalFileName) {
+    function buildStorageObjectName(version, originalFileName) {
       const ext = getFileExtension(originalFileName, ".exe");
-      const safeTitle = sanitizeFileBaseName(title, `FocusGuard_${version || "release"}`)
-        .replace(/[^a-zA-Z0-9가-힣._-]/g, "_");
-      const verTag = String(version || "").trim().replace(/[^a-zA-Z0-9._-]/g, "_");
-      const base = verTag && !safeTitle.toLowerCase().includes(verTag.toLowerCase())
-        ? `${safeTitle}_${verTag}`
-        : safeTitle;
-      return `${base}${ext}`;
+      const safeVer = String(version || "release")
+        .trim()
+        .replace(/[^a-zA-Z0-9._-]/g, "_") || "release";
+      return `FocusGuard_${safeVer}_${Date.now()}${ext}`;
     }
 
     async function loadReleases() {
@@ -604,7 +601,7 @@
 
       try {
         const sha256 = await computeSha256(file);
-        const storageName = buildStorageObjectName(title, version, file.name);
+        const storageName = buildStorageObjectName(version, file.name);
         const { error: upErr } = await sb.storage.from("releases").upload(storageName, file, { upsert: true });
         if (upErr) throw upErr;
 
