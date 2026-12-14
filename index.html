@@ -288,7 +288,7 @@
             </div>
             <label>변경 내역 (패치 노트)</label>
             <textarea id="relNotes" rows="3" required placeholder="- 예외 창 목록 자동 저장 추가&#10;- 단축키 안내 개선"></textarea>
-            <label>배포 ZIP 파일 선택 (SHA-256 해시는 자동 계산됩니다)</label>
+            <label>배포 ZIP / EXE 파일 선택 (SHA-256 해시는 자동 계산되며 파일명 뒤에 버전이 붙습니다)</label>
             <input type="file" id="relFile" accept=".zip,.exe" required />
             <button type="submit" class="btn-primary" id="publishBtn">파일 업로드 및 배포 게시</button>
           </form>
@@ -450,6 +450,21 @@
       });
     }
 
+    function buildVersionedFileName(originalName, version) {
+      const safeVer = String(version || "v1.0.0").trim().replace(/[^a-zA-Z0-9._-]/g, "_");
+      const cleanOrig = String(originalName || "FocusGuard.exe").replace(/^\d+_/, "").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const dotIdx = cleanOrig.lastIndexOf(".");
+      if (dotIdx > 0) {
+        const base = cleanOrig.slice(0, dotIdx);
+        const ext = cleanOrig.slice(dotIdx);
+        if (base.endsWith("_" + safeVer) || base.endsWith("-" + safeVer)) {
+          return base + ext;
+        }
+        return `${base}_${safeVer}${ext}`;
+      }
+      return `${cleanOrig}_${safeVer}`;
+    }
+
     async function loadReleases() {
       const container = document.getElementById("releaseListContainer");
       const { data, error } = await sb.from("releases").select("*").order("created_at", { ascending: false });
@@ -478,14 +493,17 @@
 
     async function downloadRelease(filePath, version) {
       showToast("보안 다운로드 링크를 생성하는 중...");
-      const { data, error } = await sb.storage.from("releases").createSignedUrl(filePath, 60);
+      const downloadName = buildVersionedFileName(filePath, version);
+      const { data, error } = await sb.storage.from("releases").createSignedUrl(filePath, 60, {
+        download: downloadName
+      });
       if (error || !data) {
         alert("다운로드 권한이 없거나 파일을 찾을 수 없습니다: " + (error ? error.message : ""));
         return;
       }
       const a = document.createElement("a");
       a.href = data.signedUrl;
-      a.download = filePath.split("/").pop() || `FocusGuard-${version}.zip`;
+      a.download = downloadName;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -511,17 +529,17 @@
 
       try {
         const sha256 = await computeSha256(file);
-        const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const { error: upErr } = await sb.storage.from("releases").upload(safeName, file);
+        const versionedName = buildVersionedFileName(file.name, version);
+        const { error: upErr } = await sb.storage.from("releases").upload(versionedName, file, { upsert: true });
         if (upErr) throw upErr;
 
         const { error: dbErr } = await sb.from("releases").insert({
-          version, title, notes, sha256, file_path: safeName
+          version, title, notes, sha256, file_path: versionedName
         });
         if (dbErr) throw dbErr;
 
         e.target.reset();
-        showToast(`${version} 버전이 성공적으로 게시되었습니다!`);
+        showToast(`${version} 버전(${versionedName})이 성공적으로 게시되었습니다!`);
         loadReleases();
       } catch (err) {
         alert("배포 업로드 실패: " + err.message);
