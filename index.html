@@ -82,7 +82,6 @@
     .card h3 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
     .muted { color: var(--muted); font-size: 0.9rem; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     input, select, textarea {
@@ -695,8 +694,13 @@
           throw new Error("프로필 행이 수정되지 않았습니다. Supabase profiles 업데이트 정책을 확인해 주세요.");
         }
 
-        await sb.auth.updateUser({ data: { nickname: newNickname } }).catch(() => {});
-        await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", currentUser.id).catch(() => {});
+        try {
+          await sb.auth.updateUser({ data: { nickname: newNickname } });
+        } catch {}
+
+        try {
+          await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", currentUser.id);
+        } catch {}
 
         currentProfile = { ...currentProfile, nickname: updatedRow.nickname };
         closeNicknameModal();
@@ -758,7 +762,9 @@
           throw new Error("닉네임이 수정되지 않았습니다. 관리자 권한 정책을 확인해 주세요.");
         }
 
-        await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", userId).catch(() => {});
+        try {
+          await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", userId);
+        } catch {}
 
         if (currentUser && currentUser.id === userId) {
           currentProfile = { ...currentProfile, nickname: updatedRow.nickname };
@@ -1008,7 +1014,9 @@
 
       try {
         if (filePath) {
-          await sb.storage.from("releases").remove([filePath]).catch(() => {});
+          try {
+            await sb.storage.from("releases").remove([filePath]);
+          } catch {}
         }
         const { error } = await sb.from("releases").delete().eq("id", releaseId);
         if (error) throw error;
