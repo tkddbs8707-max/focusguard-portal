@@ -17,7 +17,6 @@
       --border: #28364e;
       --danger: #f87171;
       --warn: #fbbf24;
-      --info: #60a5fa;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -27,10 +26,10 @@
       line-height: 1.6;
       min-height: 100vh;
     }
-    .container { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 28px 20px 64px; }
     header {
       display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+      padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
       flex-wrap: wrap; gap: 14px;
     }
     .brand { display: flex; align-items: center; gap: 14px; }
@@ -48,7 +47,6 @@
     .badge.approved { color: var(--accent); border-color: rgba(74, 222, 190, 0.4); }
     .badge.pending { color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }
     .badge.rejected { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); }
-    .badge.info { color: var(--info); border-color: rgba(96, 165, 250, 0.4); }
     .badge.admin { background: rgba(74, 222, 190, 0.14); color: var(--accent); }
 
     button {
@@ -64,160 +62,127 @@
     .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.25); }
     .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
+    .tabs {
+      display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; align-items: center;
+    }
+    .tab-btn {
+      background: var(--card2); color: var(--text); border: 1px solid #3d4e67;
+      padding: 10px 15px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
+    }
+    .tab-btn:hover:not(:disabled) { background: #243450; }
+    .tab-btn.active {
+      background: var(--card2); color: var(--accent); border-color: var(--accent);
+    }
+
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 24px; margin-bottom: 22px;
     }
     .card h2 { font-size: 1.15rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card h3 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
     .muted { color: var(--muted); font-size: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 
-    .tabs-row {
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      font-size: 0.92rem; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    textarea { min-height: 96px; resize: vertical; }
+
+    .release-item {
+      border: 1px solid var(--border); background: var(--card2);
+      border-radius: 12px; padding: 18px; margin-bottom: 14px;
+    }
+    .release-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .release-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .release-date { font-size: 0.82rem; color: var(--muted); }
+    .release-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sha-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; margin-top: 10px; font-family: Consolas, monospace; font-size: 0.8rem;
+      word-break: break-all;
+    }
+
+    .feedback-item {
+      border: 1px solid var(--border); background: var(--card2);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+    }
+    .feedback-meta {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+      gap: 10px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); margin-bottom: 8px;
     }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .tab-btn,
-    .nick-action-btn {
-      background: var(--card2); color: var(--text); border: 1px solid #3d4e67;
-      padding: 10px 15px; border-radius: 10px;
-    }
-    .tab-btn:hover:not(:disabled),
-    .nick-action-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-    .tab-btn.active { background: var(--card2); color: var(--accent); border-color: var(--accent); }
-
-    input, textarea, select {
-      width: 100%; background: #0d1523; color: var(--text);
-      border: 1px solid #33435e; border-radius: 8px; padding: 11px 13px;
-      font-size: 0.93rem; font-family: inherit; margin-bottom: 12px;
-    }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-
-    .status-select {
-      width: auto;
-      min-width: 112px;
-      margin-bottom: 0;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: var(--card2);
-      color: var(--accent);
-      border: 1px solid rgba(74, 222, 190, 0.45);
-      cursor: pointer;
-    }
-    .status-select:hover { border-color: var(--accent); }
-
-    .auth-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start; }
-    @media (max-width: 780px) { .auth-grid { grid-template-columns: 1fr; } }
-
-    .feature-list { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
-    .feature-list li {
-      background: #0d1523; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; font-size: 0.9rem;
-    }
-    .feature-list strong { color: var(--accent); }
-
-    .release-box {
-      background: #0d1523; border: 1px solid var(--border); border-radius: 12px;
-      padding: 20px; display: flex; justify-content: space-between; align-items: center;
-      gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
-    }
-    .release-date {
-      font-size: 0.8rem; color: var(--muted);
-    }
-    .hash-box {
-      font-family: Consolas, monospace; font-size: 0.8rem; background: #090f1a;
-      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-      color: var(--muted); word-break: break-all; margin-top: 10px;
-    }
-    .shortcut-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px;
-    }
-    .shortcut-item {
-      background: #0d1523; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-    }
-    kbd {
-      background: var(--card2); border: 1px solid #475b78; border-radius: 5px;
-      padding: 2px 7px; font-family: Consolas, monospace; font-size: 0.82rem; color: var(--accent);
-    }
-
-    .guide-hero {
-      background: linear-gradient(135deg, #132238 0%, #0d1523 100%);
-      border: 1px solid rgba(74, 222, 190, 0.35);
-      border-radius: 14px; padding: 22px 24px; margin-bottom: 22px;
-    }
-    .guide-step {
-      background: #0d1523; border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; margin-bottom: 18px;
-    }
-    .guide-step-head {
-      display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
-    }
-    .step-pill {
-      background: var(--accent); color: var(--accent-dark); font-weight: 800;
-      font-size: 0.8rem; padding: 3px 10px; border-radius: 999px;
-    }
-    .guide-figure {
-      margin-top: 14px; background: #090f1a; border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; overflow-x: auto;
-    }
-    .guide-figure svg { width: 100%; height: auto; display: block; border-radius: 8px; }
-    .guide-tip {
-      margin-top: 12px; padding: 11px 14px; border-radius: 9px;
+    .reply-box {
+      margin-top: 12px; padding: 12px; border-radius: 8px;
       background: rgba(74, 222, 190, 0.08); border-left: 3px solid var(--accent);
-      font-size: 0.88rem; color: #dbe7f5;
+      font-size: 0.88rem;
     }
-    .guide-warn {
-      margin-top: 12px; padding: 11px 14px; border-radius: 9px;
-      background: rgba(251, 191, 36, 0.08); border-left: 3px solid var(--warn);
-      font-size: 0.88rem; color: #f8e7b9;
+    .status-select {
+      width: auto; min-width: 124px; padding: 5px 10px; font-size: 0.8rem;
+      font-weight: 700; border-radius: 999px; cursor: pointer;
     }
-    .compare-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px;
-    }
-    @media (max-width: 720px) { .compare-grid { grid-template-columns: 1fr; } }
-    .compare-card {
-      background: #090f1a; border: 1px solid var(--border); border-radius: 12px; padding: 16px;
-    }
-    .compare-card.checked-box { border-color: rgba(74, 222, 190, 0.45); }
+    .status-select.st-review { color: var(--warn); border-color: rgba(251, 191, 36, 0.5); }
+    .status-select.st-planned { color: #60a5fa; border-color: rgba(96, 165, 250, 0.5); }
+    .status-select.st-done { color: var(--accent); border-color: rgba(74, 222, 190, 0.5); }
+    .status-select.st-hold { color: var(--danger); border-color: rgba(248, 113, 113, 0.5); }
+    .status-select.st-new { color: #e2e8f0; border-color: #64748b; }
 
-    .fb-item {
-      background: #0d1523; border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px 18px; margin-bottom: 12px; display: flex; gap: 16px; align-items: flex-start;
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td {
+      text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
     }
-    .vote-box {
-      min-width: 58px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 6px; text-align: center; cursor: pointer;
-    }
-    .vote-box.voted { border-color: var(--accent); background: rgba(74, 222, 190, 0.1); color: var(--accent); }
-    .admin-reply {
-      margin-top: 10px; padding: 10px 12px; border-radius: 8px;
-      background: rgba(74, 222, 190, 0.08); border-left: 3px solid var(--accent); font-size: 0.88rem;
-      white-space: pre-wrap;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
+    th { color: var(--muted); font-size: 0.8rem; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(5, 8, 15, 0.72);
-      display: flex; align-items: center; justify-content: center;
-      padding: 20px; z-index: 1000;
+      position: fixed; inset: 0; background: rgba(4, 8, 15, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1000;
     }
-    .modal-card {
-      width: 100%; max-width: 440px; background: var(--card);
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; background: var(--card);
       border: 1px solid var(--border); border-radius: 14px; padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+    }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tabs button { flex: 1; }
 
     .toast {
-      position: fixed; bottom: 22px; right: 22px; background: var(--card2);
-      border: 1px solid var(--accent); color: var(--text); padding: 12px 18px;
-      border-radius: 10px; font-size: 0.9rem; font-weight: 600; z-index: 999;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4); display: none;
+      position: fixed; right: 20px; bottom: 20px; z-index: 2000;
+      background: var(--card2); color: var(--text); border: 1px solid var(--accent);
+      padding: 12px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45); display: none;
+    }
+    .toast.show { display: block; }
+
+    .guide-step {
+      border: 1px solid var(--border); background: var(--card2);
+      border-radius: 12px; padding: 18px; margin-bottom: 16px;
+    }
+    .guide-svg-wrap {
+      margin-top: 12px; background: #090f1b; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; overflow-x: auto;
+    }
+    .guide-svg-wrap svg { width: 100%; min-width: 560px; height: auto; display: block; }
+    .keycap-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px;
+    }
+    .keycap-card {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .keycap {
+      display: inline-block; background: #0b1220; border: 1px solid #475569;
+      border-bottom-width: 3px; border-radius: 6px; padding: 3px 8px;
+      font-family: Consolas, monospace; font-size: 0.78rem; color: var(--accent); margin-bottom: 6px;
     }
     .hidden { display: none !important; }
   </style>
@@ -226,427 +191,353 @@
   <div class="container">
     <header>
       <div class="brand">
-        <div class="logo">
+        <div class="logo" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L4 6V12C4 17.2 7.4 21.9 12 23C16.6 21.9 20 17.2 20 12V6L12 2Z" fill="#4ADEBE"/>
-            <path d="M9.5 8H15V10H11.7V11.8H14.5V13.7H11.7V17H9.5V8Z" fill="#08161D"/>
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="#4adebe" stroke-width="2" fill="rgba(74,222,190,0.12)"/>
+            <path d="M9 12.2L11.1 14.3L15.3 9.8" stroke="#4adebe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div>
           <h1>FOCUSGUARD</h1>
-          <p>승인 회원 전용 배포 및 업데이트 피드백 포털</p>
+          <p>승인 회원 전용 배포 · 업데이트 피드백 포털</p>
         </div>
       </div>
-      <div class="user-bar" id="userBar"></div>
+
+      <div class="user-bar" id="userBar">
+        <span class="badge" id="statusBadge">비로그인</span>
+        <button class="btn-primary btn-sm" id="openAuthBtn" onclick="openAuthModal('login')">로그인 / 회원가입</button>
+        <button class="btn-secondary btn-sm hidden" id="logoutBtn" onclick="logout()">로그아웃</button>
+      </div>
     </header>
 
-    <!-- 1. 비로그인 화면 -->
-    <section id="authSection" class="auth-grid">
+    <div class="tabs hidden" id="mainTabs">
+      <button class="tab-btn active" id="tabDownloadBtn" onclick="switchTab('download')">다운로드 · 가이드</button>
+      <button class="tab-btn" id="tabFeedbackBtn" onclick="switchTab('feedback')">업데이트 피드백</button>
+      <button class="tab-btn" id="openNickBtn" onclick="openNicknameModal()">닉네임 변경</button>
+      <button class="tab-btn" id="tabManualBtn" onclick="switchTab('manual')">사용설명서</button>
+      <button class="tab-btn hidden" id="tabAdminBtn" onclick="switchTab('admin')">관리자 패널</button>
+    </div>
+
+    <!-- 비로그인 안내 -->
+    <section class="card" id="guestCard">
+      <h2>회원 전용 포털 안내</h2>
+      <p class="muted" style="margin-bottom: 14px;">
+        FocusGuard 배포 파일 다운로드는 <strong>회원가입 후 관리자 승인을 받은 회원</strong>에게만 제공됩니다.
+        로그인 후 업데이트 피드백을 남기고 투표할 수 있습니다.
+      </p>
+      <button class="btn-primary" onclick="openAuthModal('login')">로그인 또는 회원가입 신청</button>
+    </section>
+
+    <!-- 승인 대기 / 거절 안내 -->
+    <section class="card hidden" id="pendingCard">
+      <h2 id="pendingTitle">관리자 승인 대기 중입니다</h2>
+      <p class="muted" id="pendingDesc">
+        회원가입이 완료되었습니다. 관리자가 계정을 승인하면 최신 버전 다운로드와 피드백 작성이 활성화됩니다.
+      </p>
+    </section>
+
+    <!-- 탭 1: 다운로드 및 가이드 -->
+    <section id="downloadTab" class="hidden">
       <div class="card">
-        <h2>창 선택 · 클릭 포커스 유지 유틸리티</h2>
-        <p class="muted">
-          FocusGuard는 선택한 Windows 창에 키보드 포커스를 유지하면서, 다른 창을 마우스로 클릭해 사용할 수 있도록 돕는 전용 유틸리티입니다.
+        <h2>최신 버전 다운로드</h2>
+        <p class="muted" style="margin-bottom: 16px;">
+          관리자가 승인한 계정만 파일을 내려받을 수 있습니다. 다운로드 후 SHA-256 해시를 확인해 주세요.
         </p>
-        <ul class="feature-list">
-          <li><strong>비공개 클로즈 베타 배포:</strong> 회원가입 후 관리자가 승인한 테스터에게만 최신 실행 파일과 패치 노트가 열립니다.</li>
-          <li><strong>실시간 업데이트 피드백:</strong> 사용 중 필요한 기능 개선이나 버그 제보를 남기고 다른 테스터들과 투표할 수 있습니다.</li>
-          <li><strong>빠른 전역 단축키 지원:</strong> Ctrl + Alt + F8~F12 조합으로 게임이나 작업 중에도 즉시 포커스 고정을 제어합니다.</li>
-        </ul>
+        <div id="releasesList"><p class="muted">배포 목록을 불러오는 중...</p></div>
       </div>
 
       <div class="card">
-        <div class="tabs" style="margin-bottom:14px;">
-          <button class="tab-btn active" id="modeLoginBtn" onclick="switchAuthMode('login')">로그인</button>
-          <button class="tab-btn" id="modeSignupBtn" onclick="switchAuthMode('signup')">회원가입 신청</button>
-        </div>
-        <form id="authForm" onsubmit="handleAuthSubmit(event)">
-          <div id="nicknameField" class="hidden">
-            <label>닉네임 (피드백 게시판 표시용)</label>
-            <input type="text" id="nicknameInput" placeholder="예: 테스터홍길동" />
+        <h2>빠른 설치 및 사용 안내</h2>
+        <div class="grid-2">
+          <div class="release-item" style="margin-bottom:0;">
+            <h3>1. 압축 해제 및 실행</h3>
+            <p class="muted">다운로드한 파일의 압축을 풀고 <strong>FocusGuard.exe</strong>를 실행합니다. 창 제어 기능을 위해 관리자 권한이 필요할 수 있습니다.</p>
           </div>
-          <label>이메일 주소</label>
-          <input type="email" id="emailInput" required placeholder="name@example.com" />
-          <label>비밀번호 (6자 이상)</label>
-          <input type="password" id="passwordInput" required minlength="6" placeholder="••••••••" />
-          <button type="submit" class="btn-primary" style="width:100%;" id="authSubmitBtn">로그인</button>
-        </form>
-        <p class="muted" style="margin-top:12px; font-size:0.82rem;">
-          * 최초 1번째로 가입하는 계정은 자동으로 관리자 및 승인 완료 처리됩니다.
-        </p>
+          <div class="release-item" style="margin-bottom:0;">
+            <h3>2. 대상 창 선택 및 예외 지정</h3>
+            <p class="muted">포커스를 유지할 창을 선택한 뒤, 클릭 시 포커스를 넘겨줄 예외 창만 체크하고 <strong>클릭 유지 포커스 시작</strong>을 누릅니다.</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 2. 로그인 후 메인 화면 -->
-    <section id="appSection" class="hidden">
-      <div class="tabs-row">
-        <div class="tabs" style="margin-bottom:0;">
-          <button class="tab-btn active" data-tab="downloadTab" onclick="openTab('downloadTab')">다운로드 · 가이드</button>
-          <button class="tab-btn" data-tab="feedbackTab" onclick="openTab('feedbackTab')">업데이트 피드백</button>
-          <button type="button" class="nick-action-btn" id="nicknameChangeBtn" onclick="openNicknameModal()">닉네임 변경</button>
-          <button class="tab-btn" data-tab="guideTab" onclick="openTab('guideTab')">사용설명서</button>
-          <button class="tab-btn hidden" id="adminTabBtn" data-tab="adminTab" onclick="openTab('adminTab')">관리자 패널</button>
-        </div>
-      </div>
-
-      <!-- 탭 A: 다운로드 센터 -->
-      <div id="downloadTab">
-        <div id="pendingNotice" class="card hidden">
-          <h2 style="color:var(--warn);">승인 대기 중입니다</h2>
-          <p class="muted">
-            회원가입 신청이 정상 접수되었습니다. 관리자가 계정을 승인하면 이 화면에서 최신 FocusGuard 설치 파일과 해시 정보를 바로 다운로드할 수 있습니다.
-          </p>
-        </div>
-
-        <div id="rejectedNotice" class="card hidden">
-          <h2 style="color:var(--danger);">접근이 제한된 계정입니다</h2>
-          <p class="muted">
-            현재 계정은 클로즈 베타 다운로드 권한이 승인되지 않았습니다. 문의 사항은 배포자에게 전달해 주세요.
-          </p>
-        </div>
-
-        <div id="approvedDownloadArea" class="hidden">
-          <div class="card">
-            <h2>최신 버전 다운로드</h2>
-            <div id="releaseListContainer">
-              <p class="muted">등록된 배포 버전을 불러오는 중입니다...</p>
+    <!-- 탭 2: 업데이트 피드백 -->
+    <section id="feedbackTab" class="hidden">
+      <div class="card" id="feedbackFormCard">
+        <h2>새 피드백 · 업데이트 요청 작성</h2>
+        <form onsubmit="submitFeedback(event)">
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <div>
+              <label for="fbCategory">분류</label>
+              <select id="fbCategory">
+                <option value="기능 요청">기능 요청</option>
+                <option value="버그 제보">버그 제보</option>
+                <option value="사용성 개선">사용성 개선</option>
+              </select>
+            </div>
+            <div>
+              <label for="fbTitle">제목</label>
+              <input id="fbTitle" type="text" required placeholder="예: 예외 창 프리셋 저장 기능 추가 요청" />
             </div>
           </div>
-
-          <div class="card">
-            <h2>전역 단축키 및 빠른 안내</h2>
-            <p class="muted">압축을 모두 푼 뒤 <strong>FocusGuard.exe</strong>를 실행하세요. 자세한 클릭 위치와 체크박스 사용법은 상단 <strong>사용설명서</strong> 탭에서 그림으로 확인할 수 있습니다.</p>
-            <div class="shortcut-grid">
-              <div class="shortcut-item"><kbd>Ctrl + Alt + F8</kbd><div class="muted" style="margin-top:6px;">클릭 유지 포커스 시작 / 중지</div></div>
-              <div class="shortcut-item"><kbd>Ctrl + Alt + F9</kbd><div class="muted" style="margin-top:6px;">포커스 고정 일시정지 / 재개</div></div>
-              <div class="shortcut-item"><kbd>Ctrl + Alt + F10</kbd><div class="muted" style="margin-top:6px;">선택한 창 항상 위 켜기 / 해제</div></div>
-              <div class="shortcut-item"><kbd>Ctrl + Alt + F12</kbd><div class="muted" style="margin-top:6px;">FocusGuard 프로그램 종료</div></div>
-            </div>
+          <div style="margin-bottom: 14px;">
+            <label for="fbContent">상세 내용</label>
+            <textarea id="fbContent" required placeholder="원하는 기능이나 발생한 상황을 자세히 적어주세요."></textarea>
           </div>
-        </div>
+          <button class="btn-primary" type="submit" id="fbSubmitBtn">피드백 등록</button>
+        </form>
       </div>
 
-      <!-- 탭 B: 피드백 게시판 -->
-      <div id="feedbackTab" class="hidden">
-        <div class="card" id="feedbackFormCard">
-          <h2>새 업데이트 요청 · 피드백 남기기</h2>
-          <form onsubmit="submitFeedback(event)">
-            <div style="display:grid; grid-template-columns: 180px 1fr; gap: 12px;">
-              <div>
-                <label>분류</label>
-                <select id="fbCategory">
-                  <option value="기능 요청">기능 요청</option>
-                  <option value="버그 제보">버그 제보</option>
-                  <option value="사용성 개선">사용성 개선</option>
-                </select>
-              </div>
-              <div>
-                <label>제목</label>
-                <input type="text" id="fbTitle" required placeholder="예: 특정 게임 창에서 예외 창 체크 저장 기능 요청" />
-              </div>
-            </div>
-            <label>상세 내용 (Windows 버전, 재현 방법 등을 적어주시면 큰 도움이 됩니다)</label>
-            <textarea id="fbContent" rows="3" required placeholder="원하시는 기능이나 발견한 문제를 자세히 적어주세요."></textarea>
-            <button type="submit" class="btn-primary">피드백 등록하기</button>
-          </form>
-        </div>
-
-        <div class="card hidden" id="feedbackLockedNotice">
-          <h2 style="color:var(--warn);">승인 완료 회원 전용 작성</h2>
-          <p class="muted">
-            회원가입 승인이 완료된 회원만 새 피드백을 작성할 수 있습니다. 관리자 승인 후 피드백 등록 폼이 열립니다.
-          </p>
-        </div>
-
-        <div class="card">
-          <h2>회원 피드백 목록</h2>
-          <div id="feedbackListContainer"><p class="muted">피드백을 불러오는 중입니다...</p></div>
-        </div>
+      <div class="card hidden" id="feedbackLockedNotice">
+        <h2>피드백 작성 안내</h2>
+        <p class="muted">
+          피드백 조회 및 공감 투표는 가능하지만, 새 피드백 작성은 <strong>관리자 승인 완료 회원</strong>만 이용할 수 있습니다.
+        </p>
       </div>
 
-      <!-- 탭 C: 관리자 패널 -->
-      <div id="adminTab" class="hidden">
-        <div class="card">
-          <h2>새 버전 업로드 및 배포 등록</h2>
-          <form onsubmit="publishRelease(event)">
-            <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 12px;">
-              <div>
-                <label>버전 번호</label>
-                <input type="text" id="relVersion" required placeholder="예: v1.0.4" />
-              </div>
-              <div>
-                <label>배포 제목 (다운로드 파일명으로 사용됩니다)</label>
-                <input type="text" id="relTitle" required placeholder="예: FocusGuard 클로즈 베타 v1.0.4" />
-              </div>
-            </div>
-            <label>변경 내역 (패치 노트)</label>
-            <textarea id="relNotes" rows="3" required placeholder="- 예외 창 목록 자동 저장 추가&#10;- 단축키 안내 개선"></textarea>
-            <label>배포 ZIP / EXE 파일 선택 (SHA-256 해시는 자동 계산됩니다)</label>
-            <input type="file" id="relFile" accept=".zip,.exe" required />
-            <button type="submit" class="btn-primary" id="publishBtn">파일 업로드 및 배포 게시</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>가입 회원 승인 및 관리자 권한 관리</h2>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>닉네임</th>
-                  <th>이메일</th>
-                  <th>상태</th>
-                  <th>가입일</th>
-                  <th>승인 상태</th>
-                  <th>관리자 권한</th>
-                </tr>
-              </thead>
-              <tbody id="adminUsersBody"></tbody>
-            </table>
-          </div>
-        </div>
+      <div class="card">
+        <h2>회원 피드백 및 투표 목록</h2>
+        <div id="feedbacksList"><p class="muted">피드백을 불러오는 중...</p></div>
       </div>
+    </section>
 
-      <!-- 탭 D: 초보자용 그림 사용설명서 -->
-      <div id="guideTab" class="hidden">
-        <div class="guide-hero">
-          <h2 style="color:var(--accent); font-size:1.28rem; margin-bottom:6px;">FocusGuard 초보자 그림 사용설명서</h2>
-          <p class="muted">
-            FocusGuard는 <strong>선택한 창(예: 게임 창)에 키보드 입력을 고정</strong>해 두고, 다른 창은 마우스로 자유롭게 클릭할 수 있게 해주는 프로그램입니다. 아래 그림 순서대로 따라 하면 누구나 바로 사용할 수 있습니다.
-          </p>
-        </div>
+    <!-- 탭 3: 초보자용 그림 사용설명서 -->
+    <section id="manualTab" class="hidden">
+      <div class="card">
+        <h2>FocusGuard 초보자용 그림 사용설명서</h2>
+        <p class="muted" style="margin-bottom: 18px;">
+          FocusGuard를 처음 사용하는 분도 화면을 보며 바로 따라 할 수 있도록 핵심 버튼과 작동 방식을 그림으로 정리했습니다.
+        </p>
 
-        <div class="card">
-          <h2>0. 프로그램 화면 버튼 한눈에 보기</h2>
-          <p class="muted">프로그램을 실행할 때 Windows 관리자 권한 창이 뜨면 <strong>예</strong>를 눌러 주세요. 실행 후 나타나는 각 버튼의 위치입니다.</p>
-          <div class="guide-figure">
-            <svg viewBox="0 0 880 460" xmlns="http://www.w3.org/2000/svg">
-              <rect x="0" y="0" width="880" height="460" rx="12" fill="#0c121f"/>
-              <text x="26" y="42" fill="#4adebe" font-size="22" font-weight="800" font-family="Segoe UI, sans-serif">FOCUSGUARD  v1.0.4.1</text>
-              <text x="26" y="66" fill="#94a3b8" font-size="12" font-family="Segoe UI, sans-serif">창 선택 · 클릭 포커스 유지 · 현재 버전 v1.0.4.1</text>
-
-              <rect x="708" y="22" width="14" height="14" rx="3" fill="#2563eb"/>
-              <path d="M711 29 L714 32 L719 26" stroke="#ffffff" stroke-width="2" fill="none"/>
-              <text x="728" y="34" fill="#e2e8f0" font-size="12" font-family="Segoe UI, sans-serif">FocusGuard 항상 위</text>
-
-              <rect x="615" y="48" width="84" height="28" rx="5" fill="#4adebe"/>
-              <text x="657" y="66" text-anchor="middle" fill="#08161d" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">포커스 시작</text>
-              <rect x="705" y="48" width="78" height="28" rx="5" fill="#1c293f" stroke="#3d4e67"/>
-              <text x="744" y="66" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">일시정지</text>
-              <rect x="789" y="48" width="64" height="28" rx="5" fill="#1c293f" stroke="#3d4e67"/>
-              <text x="821" y="66" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">종료</text>
-
-              <rect x="24" y="90" width="832" height="44" rx="8" fill="#151f31" stroke="#28364e"/>
-              <rect x="42" y="108" width="8" height="8" fill="#64748b"/>
-              <text x="60" y="117" fill="#cbd5e1" font-size="13" font-weight="700" font-family="Segoe UI, sans-serif">22개 창을 찾았습니다. 목록에서 대상을 선택하세요.</text>
-
-              <rect x="24" y="146" width="832" height="205" rx="8" fill="#151f31" stroke="#28364e"/>
-              <text x="42" y="174" fill="#edf2fa" font-size="14" font-weight="700" font-family="Segoe UI, sans-serif">열려 있는 창</text>
-              <rect x="748" y="154" width="90" height="28" rx="5" fill="#1c293f" stroke="#3d4e67"/>
-              <text x="793" y="172" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">새로고침</text>
-
-              <rect x="42" y="190" width="796" height="122" rx="6" fill="#0d1523"/>
-              <rect x="54" y="202" width="13" height="13" rx="2" fill="#ffffff"/>
-              <text x="76" y="213" fill="#e2e8f0" font-size="13" font-family="Segoe UI, sans-serif">*메모장   ·   Notepad</text>
-              <rect x="54" y="228" width="13" height="13" rx="2" fill="#ffffff"/>
-              <text x="76" y="239" fill="#e2e8f0" font-size="13" font-family="Segoe UI, sans-serif">Discord   ·   Discord</text>
-              <rect x="54" y="254" width="13" height="13" rx="2" fill="#ffffff"/>
-              <text x="76" y="265" fill="#e2e8f0" font-size="13" font-family="Segoe UI, sans-serif">KakaoTalk   ·   KakaoTalk</text>
-              <rect x="54" y="280" width="13" height="13" rx="2" fill="#ffffff"/>
-              <text x="76" y="291" fill="#e2e8f0" font-size="13" font-family="Segoe UI, sans-serif">MapleStory   ·   MapleStory</text>
-
-              <text x="42" y="334" fill="#94a3b8" font-size="11.5" font-family="Segoe UI, sans-serif">행을 선택해 대상을 지정하고 체크하면 예외 창으로 설정합니다. 예외 창은 클릭 시 키보드 포커스도 받습니다.</text>
-
-              <rect x="24" y="364" width="408" height="82" rx="8" fill="#151f31" stroke="#28364e"/>
-              <text x="40" y="386" fill="#94a3b8" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">키보드 포커스 · 클릭 전달형</text>
-              <rect x="40" y="402" width="150" height="32" rx="5" fill="#4adebe"/>
-              <text x="115" y="422" text-anchor="middle" fill="#08161d" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">클릭 유지 포커스 시작</text>
-              <rect x="198" y="402" width="140" height="32" rx="5" fill="#1c293f" stroke="#3d4e67"/>
-              <text x="268" y="422" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">포커스 고정 중지</text>
-
-              <rect x="448" y="364" width="408" height="82" rx="8" fill="#151f31" stroke="#28364e"/>
-              <text x="464" y="386" fill="#94a3b8" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">항상 위</text>
-              <rect x="464" y="402" width="140" height="32" rx="5" fill="#4adebe"/>
-              <text x="534" y="422" text-anchor="middle" fill="#08161d" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">항상 위 켜기</text>
-              <rect x="612" y="402" width="140" height="32" rx="5" fill="#1c293f" stroke="#3d4e67"/>
-              <text x="682" y="422" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">항상 위 중지</text>
-
-              <circle cx="598" cy="62" r="13" fill="#fbbf24"/>
-              <text x="598" y="67" text-anchor="middle" fill="#08161d" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">1</text>
-              <circle cx="732" cy="168" r="13" fill="#fbbf24"/>
-              <text x="732" y="173" text-anchor="middle" fill="#08161d" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">2</text>
-              <circle cx="385" cy="285" r="13" fill="#fbbf24"/>
-              <text x="385" y="290" text-anchor="middle" fill="#08161d" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">3</text>
-              <circle cx="365" cy="418" r="13" fill="#fbbf24"/>
-              <text x="365" y="423" text-anchor="middle" fill="#08161d" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">4</text>
-              <circle cx="780" cy="418" r="13" fill="#fbbf24"/>
-              <text x="780" y="423" text-anchor="middle" fill="#08161d" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">5</text>
+        <div class="guide-step">
+          <h3>한눈에 보는 화면 구성</h3>
+          <p class="muted">프로그램 창은 크게 <strong>상단 제어 바</strong>, <strong>열려 있는 창 목록</strong>, <strong>하단 포커스·항상 위 제어 영역</strong>으로 나뉩니다.</p>
+          <div class="guide-svg-wrap">
+            <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="740" height="210" rx="12" fill="#111b2e" stroke="#334155" stroke-width="2"/>
+              <rect x="24" y="22" width="712" height="36" rx="8" fill="#1e293b" stroke="#4adebe" stroke-width="1.5"/>
+              <text x="38" y="45" fill="#4adebe" font-size="13" font-weight="bold">상단 제어: [FocusGuard 항상 위] [포커스 시작] [일시정지] [종료]</text>
+              <rect x="24" y="68" width="712" height="96" rx="8" fill="#0d1524" stroke="#475569"/>
+              <text x="38" y="90" fill="#cbd5e1" font-size="12" font-weight="bold">창 목록 영역 (새로고침 버튼으로 현재 열린 창 갱신)</text>
+              <rect x="38" y="100" width="684" height="24" rx="5" fill="#1e3a5f"/>
+              <text x="50" y="116" fill="#ffffff" font-size="12">☐  게임 클라이언트 창  (행 클릭 = 대상 창 선택)</text>
+              <rect x="38" y="130" width="684" height="24" rx="5" fill="#162238"/>
+              <text x="50" y="146" fill="#cbd5e1" font-size="12">☑  메모장 / 브라우저  (체크박스 체크 = 예외 창 지정)</text>
+              <rect x="24" y="174" width="712" height="34" rx="8" fill="#1e293b" stroke="#64748b"/>
+              <text x="38" y="196" fill="#f8fafc" font-size="12" font-weight="bold">하단 제어: [클릭 유지 포커스 시작]   [항상 위 켜기]</text>
             </svg>
-          </div>
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px; margin-top:14px;">
-            <div class="shortcut-item"><strong>① 상단 빠른 제어:</strong> 포커스 시작, 일시정지, 종료 및 프로그램 창 항상 위 고정</div>
-            <div class="shortcut-item"><strong>② 새로고침:</strong> 나중에 실행한 게임이나 창이 목록에 안 보일 때 클릭</div>
-            <div class="shortcut-item"><strong>③ 열려 있는 창 목록:</strong> 글자 줄 클릭 = 대상 창 선택 / 네모 체크 = 예외 창 지정</div>
-            <div class="shortcut-item"><strong>④ 키보드 포커스 고정:</strong> 선택한 창에 키보드 입력을 고정하거나 해제</div>
-            <div class="shortcut-item"><strong>⑤ 항상 위 제어:</strong> 포커스 고정 없이 선택한 창만 다른 창 위에 표시</div>
           </div>
         </div>
 
         <div class="guide-step">
-          <div class="guide-step-head">
-            <span class="step-pill">1단계</span>
-            <h3 style="font-size:1.05rem;">키보드 입력을 고정할 대상 창 선택하기 (글자 줄 클릭)</h3>
-          </div>
-          <p class="muted">
-            목록에서 키보드를 고정해 둘 프로그램(예: <strong>MapleStory</strong>)의 <strong>글자 부분</strong>을 마우스로 한 번 클릭해 파랗게 선택합니다.
-          </p>
-          <div class="guide-figure">
-            <svg viewBox="0 0 820 175" xmlns="http://www.w3.org/2000/svg">
-              <rect x="0" y="0" width="820" height="175" rx="10" fill="#0d1523"/>
-              <rect x="20" y="18" width="16" height="16" rx="3" fill="#ffffff"/>
-              <text x="48" y="31" fill="#cbd5e1" font-size="14" font-family="Segoe UI, sans-serif">Discord   ·   Discord</text>
-              <rect x="20" y="52" width="16" height="16" rx="3" fill="#ffffff"/>
-              <text x="48" y="65" fill="#cbd5e1" font-size="14" font-family="Segoe UI, sans-serif">KakaoTalk   ·   KakaoTalk</text>
-
-              <rect x="14" y="82" width="792" height="36" rx="6" fill="#1d4ed8"/>
-              <rect x="20" y="92" width="16" height="16" rx="3" fill="#ffffff"/>
-              <text x="48" y="105" fill="#ffffff" font-size="14" font-weight="700" font-family="Segoe UI, sans-serif">MapleStory   ·   MapleStory</text>
-
-              <rect x="330" y="86" width="230" height="28" rx="14" fill="#4adebe"/>
-              <text x="445" y="105" text-anchor="middle" fill="#08161d" font-size="12.5" font-weight="800" font-family="Segoe UI, sans-serif">여기를 클릭해서 파랗게 선택!</text>
-
-              <circle cx="28" cy="142" r="10" fill="#f87171"/>
-              <text x="28" y="146" text-anchor="middle" fill="#08161d" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">!</text>
-              <text x="46" y="147" fill="#fca5a5" font-size="12.5" font-weight="700" font-family="Segoe UI, sans-serif">대상 창(MapleStory)은 왼쪽 네모 체크박스를 체크하지 마세요!</text>
+          <h3>1단계 · 대상 창 선택 (체크박스가 아닌 글자 줄 클릭)</h3>
+          <p class="muted">키보드 포커스를 고정할 창은 체크박스(☐)가 아니라 <strong>창 이름 줄(행) 자체</strong>를 클릭해 파랗게 선택합니다.</p>
+          <div class="guide-svg-wrap">
+            <svg viewBox="0 0 760 130" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="740" height="110" rx="10" fill="#111b2e" stroke="#334155"/>
+              <rect x="28" y="26" width="704" height="34" rx="6" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5"/>
+              <text x="44" y="48" fill="#ffffff" font-size="13" font-weight="bold">☐  대상 프로그램 창  ←  이 줄(행)을 클릭해 파란색으로 선택</text>
+              <text x="28" y="88" fill="#94a3b8" font-size="12">※ 행 선택은 '포커스를 유지할 메인 창' 지정, 체크박스(☑)는 '예외 창' 지정입니다.</text>
             </svg>
-          </div>
-          <div class="guide-warn">
-            <strong>중요:</strong> 왼쪽 네모 체크박스(<code>☐</code>)는 <strong>예외 창</strong>을 지정할 때만 사용합니다. 키보드를 고정할 대상 창은 글자 줄만 클릭해서 파랗게 만들어 주세요.
           </div>
         </div>
 
         <div class="guide-step">
-          <div class="guide-step-head">
-            <span class="step-pill">2단계</span>
-            <h3 style="font-size:1.05rem;">체크박스(☑)를 체크하면 어떻게 되나요? (예외 창 설정)</h3>
-          </div>
-          <p class="muted">
-            포커스 고정 중에도 <strong>클릭했을 때 직접 글자를 쳐야 하는 창</strong>(예: Discord, 카카오톡, 메모장)이 있다면 그 창 앞의 <strong>네모 체크박스(☐)</strong>를 클릭해 체크(☑)합니다.
-          </p>
-          <div class="guide-figure">
-            <svg viewBox="0 0 820 185" xmlns="http://www.w3.org/2000/svg">
-              <rect x="0" y="0" width="820" height="185" rx="10" fill="#0d1523"/>
-              <rect x="20" y="20" width="16" height="16" rx="3" fill="#ffffff"/>
-              <text x="48" y="33" fill="#cbd5e1" font-size="14" font-family="Segoe UI, sans-serif">Chrome   ·   chrome   (체크 안 함)</text>
+          <h3>2단계 · 예외 창 체크박스(☑) 이해하기</h3>
+          <p class="muted">예외 창으로 체크(☑)한 창은 마우스로 클릭했을 때 해당 창으로 키보드 포커스가 넘어가고, 체크하지 않은 창은 클릭해도 대상 창 포커스가 유지됩니다.</p>
+          <div class="guide-svg-wrap">
+            <svg viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg">
+              <rect x="16" y="16" width="350" height="122" rx="10" fill="#162238" stroke="#475569"/>
+              <text x="32" y="42" fill="#e2e8f0" font-size="13" font-weight="bold">☐ 체크 안 된 다른 창</text>
+              <text x="32" y="68" fill="#94a3b8" font-size="12">• 마우스 클릭 시: 클릭 동작 전달</text>
+              <text x="32" y="90" fill="#4adebe" font-size="12">• 키보드 포커스: 대상 창에 그대로 유지</text>
+              <text x="32" y="114" fill="#cbd5e1" font-size="11">예) 잠깐 눌러보는 보조 창</text>
 
-              <rect x="14" y="54" width="792" height="36" rx="6" fill="rgba(74, 222, 190, 0.12)" stroke="#4adebe"/>
-              <rect x="20" y="64" width="16" height="16" rx="3" fill="#2563eb"/>
-              <path d="M23 72 L27 76 L33 68" stroke="#ffffff" stroke-width="2.2" fill="none"/>
-              <text x="48" y="77" fill="#4adebe" font-size="14" font-weight="700" font-family="Segoe UI, sans-serif">Discord   ·   Discord   (체크됨 = 예외 창)</text>
-              <rect x="435" y="58" width="355" height="28" rx="14" fill="#4adebe"/>
-              <text x="612" y="77" text-anchor="middle" fill="#08161d" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">클릭하면 Discord에 채팅 입력 가능!</text>
-
-              <rect x="14" y="104" width="792" height="36" rx="6" fill="#1d4ed8"/>
-              <rect x="20" y="114" width="16" height="16" rx="3" fill="#ffffff"/>
-              <text x="48" y="127" fill="#ffffff" font-size="14" font-weight="700" font-family="Segoe UI, sans-serif">MapleStory   ·   MapleStory   (대상 창)</text>
-              <text x="445" y="127" fill="#dbeafe" font-size="12.5" font-family="Segoe UI, sans-serif">← 다시 클릭하면 게임 포커스 고정 복귀</text>
-
-              <text x="20" y="166" fill="#94a3b8" font-size="12" font-family="Segoe UI, sans-serif">* 예외 창이 필요 없다면 아무것도 체크하지 않고 바로 3단계로 넘어가면 됩니다.</text>
+              <rect x="394" y="16" width="350" height="122" rx="10" fill="#132a2e" stroke="#4adebe" stroke-width="1.5"/>
+              <text x="410" y="42" fill="#4adebe" font-size="13" font-weight="bold">☑ 체크(☑)된 예외 창</text>
+              <text x="410" y="68" fill="#e2e8f0" font-size="12">• 마우스 클릭 시: 해당 창으로 포커스 이동</text>
+              <text x="410" y="90" fill="#f8fafc" font-size="12">• 채팅 입력, 검색, 메모 작성에 적합</text>
+              <text x="410" y="114" fill="#94a3b8" font-size="11">예) 메신저, 브라우저 주소창·검색창</text>
             </svg>
-          </div>
-          <div class="compare-grid">
-            <div class="compare-card">
-              <strong style="color:#e2e8f0;">☐ 체크 안 한 창 (일반 창)</strong>
-              <p class="muted" style="margin-top:6px;">
-                마우스로 클릭해 스크롤하거나 버튼을 눌러도 <strong>키보드 입력은 대상 창(MapleStory)에 계속 고정</strong>됩니다.
-              </p>
-            </div>
-            <div class="compare-card checked-box">
-              <strong style="color:var(--accent);">☑ 체크한 창 (예외 창)</strong>
-              <p class="muted" style="margin-top:6px;">
-                마우스로 클릭하면 <strong>키보드 입력이 해당 창으로 이동</strong>해 채팅이나 메모를 입력할 수 있습니다.
-              </p>
-            </div>
           </div>
         </div>
 
-        <div class="guide-step">
-          <div class="guide-step-head">
-            <span class="step-pill">3단계</span>
-            <h3 style="font-size:1.05rem;">포커스 시작 버튼 클릭 및 작동 확인하기</h3>
-          </div>
-          <p class="muted">
-            왼쪽 아래의 초록색 <strong>클릭 유지 포커스 시작</strong> 버튼(또는 오른쪽 위 <strong>포커스 시작</strong> 버튼)을 누르면 즉시 포커스 고정이 시작됩니다.
-          </p>
-          <div class="guide-figure">
-            <svg viewBox="0 0 820 175" xmlns="http://www.w3.org/2000/svg">
-              <rect x="0" y="0" width="820" height="175" rx="10" fill="#0c121f"/>
-              <rect x="20" y="18" width="780" height="44" rx="8" fill="#151f31" stroke="#4adebe"/>
-              <rect x="38" y="36" width="9" height="9" fill="#4adebe"/>
-              <text x="58" y="45" fill="#4adebe" font-size="13.5" font-weight="700" font-family="Segoe UI, sans-serif">키보드 포커스 유지 · 다른 창 클릭은 전달됩니다.</text>
-
-              <rect x="20" y="76" width="780" height="80" rx="8" fill="#151f31" stroke="#28364e"/>
-              <text x="38" y="99" fill="#edf2fa" font-size="13" font-weight="700" font-family="Segoe UI, sans-serif">고정 중: MapleStory</text>
-              <rect x="38" y="112" width="160" height="32" rx="5" fill="#1c293f" stroke="#3d4e67"/>
-              <text x="118" y="132" text-anchor="middle" fill="#64748b" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">클릭 유지 포커스 시작</text>
-
-              <rect x="208" y="112" width="150" height="32" rx="5" fill="#1c293f" stroke="#4adebe"/>
-              <text x="283" y="132" text-anchor="middle" fill="#edf2fa" font-size="12" font-weight="700" font-family="Segoe UI, sans-serif">포커스 고정 중지</text>
-
-              <text x="385" y="132" fill="#94a3b8" font-size="12.5" font-family="Segoe UI, sans-serif">← 고정을 멈출 때 누르세요 (단축키: Ctrl + Alt + F8)</text>
-            </svg>
-          </div>
-          <div class="guide-tip">
-            <strong>잠깐 멈추고 싶을 때:</strong> 상단의 <strong>일시정지</strong>(단축키 <code>Ctrl + Alt + F9</code>)를 누르면 포커스 고정이 잠시 풀리고, 다시 <strong>재개</strong>를 누르면 이어집니다.
+        <div class="guide-step" style="margin-bottom:0;">
+          <h3>3단계 · 포커스 고정 시작 및 전역 단축키</h3>
+          <p class="muted"><strong>클릭 유지 포커스 시작</strong>을 누르면 포커스 고정이 작동하며, 아래 단축키로 빠르게 제어할 수 있습니다.</p>
+          <div class="keycap-grid">
+            <div class="keycap-card">
+              <span class="keycap">Ctrl + Alt + F8</span>
+              <p class="muted">포커스 고정 시작 / 재개</p>
+            </div>
+            <div class="keycap-card">
+              <span class="keycap">Ctrl + Alt + F9</span>
+              <p class="muted">포커스 고정 일시정지</p>
+            </div>
+            <div class="keycap-card">
+              <span class="keycap">Ctrl + Alt + F10</span>
+              <p class="muted">현재 활성 창을 대상 창으로 지정</p>
+            </div>
+            <div class="keycap-card">
+              <span class="keycap">Ctrl + Alt + F11</span>
+              <p class="muted">대상 창 항상 위 토글</p>
+            </div>
+            <div class="keycap-card">
+              <span class="keycap">Ctrl + Alt + F12</span>
+              <p class="muted">FocusGuard 창 보이기 / 숨기기</p>
+            </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="card" style="margin-bottom:0;">
-          <h2>4. 단축키 모음 (창을 직접 누르지 않고 바로 제어)</h2>
-          <p class="muted">게임이나 전체 화면 작업 중에도 아래 키 조합으로 FocusGuard를 바로 제어할 수 있습니다.</p>
-          <div class="shortcut-grid">
-            <div class="shortcut-item"><kbd>Ctrl + Alt + F8</kbd><div class="muted" style="margin-top:6px;">클릭 유지 포커스 <strong>시작 / 중지</strong></div></div>
-            <div class="shortcut-item"><kbd>Ctrl + Alt + F9</kbd><div class="muted" style="margin-top:6px;">포커스 고정 <strong>일시정지 / 재개</strong></div></div>
-            <div class="shortcut-item"><kbd>Ctrl + Alt + F10</kbd><div class="muted" style="margin-top:6px;">선택한 창 <strong>항상 위 켜기 / 중지</strong></div></div>
-            <div class="shortcut-item"><kbd>Ctrl + Alt + F12</kbd><div class="muted" style="margin-top:6px;">FocusGuard <strong>프로그램 종료</strong></div></div>
+    <!-- 탭 4: 관리자 패널 (제일 뒤) -->
+    <section id="adminTab" class="hidden">
+      <div class="card">
+        <h2>새 버전 배포 등록</h2>
+        <form onsubmit="publishRelease(event)">
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <div>
+              <label for="relVersion">버전 번호</label>
+              <input id="relVersion" type="text" required placeholder="예: v1.0.4" />
+            </div>
+            <div>
+              <label for="relTitle">배포 제목 (다운로드 파일명으로 사용)</label>
+              <input id="relTitle" type="text" required placeholder="예: FocusGuard 클로즈 베타 v1.0.4" />
+            </div>
           </div>
+          <div style="margin-bottom: 12px;">
+            <label for="relNotes">변경 내역</label>
+            <textarea id="relNotes" required placeholder="이번 버전에서 추가되거나 수정된 내용을 입력하세요."></textarea>
+          </div>
+          <div style="margin-bottom: 14px;">
+            <label for="relFile">배포 파일 (.zip 또는 .exe)</label>
+            <input id="relFile" type="file" accept=".zip,.exe" required />
+          </div>
+          <button class="btn-primary" type="submit" id="publishBtn">파일 업로드 및 배포 게시</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>가입 회원 승인 및 닉네임·관리자 권한 관리</h2>
+        <p class="muted" style="margin-bottom: 10px;">
+          승인된 회원만 파일을 다운로드하고 피드백을 작성할 수 있습니다. 관리자 권한 부여/해제와 사용자 닉네임 수정도 가능합니다.
+        </p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>닉네임</th>
+                <th>이메일</th>
+                <th>상태</th>
+                <th>역할</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody">
+              <tr><td colspan="5" class="muted">회원 목록을 불러오는 중...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- 닉네임 변경 모달 (비밀번호 재확인 후 변경) -->
-  <div class="modal-backdrop hidden" id="nicknameModal" onclick="handleBackdropClick(event)">
-    <div class="modal-card">
-      <h2 style="margin-bottom:8px;">닉네임 변경</h2>
-      <p class="muted" style="margin-bottom:16px;">
-        현재 계정의 비밀번호를 확인한 뒤 닉네임을 변경합니다.
-      </p>
+  <!-- 로그인 / 회원가입 모달 -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="authModalTitle" style="margin:0;">로그인</h2>
+        <button class="btn-secondary btn-sm" onclick="closeAuthModal()">닫기</button>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="btn-primary btn-sm" id="modeLoginBtn" onclick="setAuthMode('login')">로그인</button>
+        <button type="button" class="btn-secondary btn-sm" id="modeSignupBtn" onclick="setAuthMode('signup')">회원가입 신청</button>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)">
+        <div id="signupFields" class="hidden" style="margin-bottom: 12px;">
+          <label for="authNickname">닉네임</label>
+          <input id="authNickname" type="text" placeholder="활동할 닉네임" />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label for="authEmail">이메일</label>
+          <input id="authEmail" type="email" required placeholder="name@example.com" />
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="authPassword">비밀번호</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="6자 이상 입력" />
+        </div>
+        <button class="btn-primary" style="width:100%;" type="submit" id="authSubmitBtn">로그인</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 본인 닉네임 변경 모달 (비밀번호 재확인) -->
+  <div class="modal-backdrop" id="nicknameModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 style="margin:0;">내 닉네임 변경</h2>
+        <button class="btn-secondary btn-sm" onclick="closeNicknameModal()">닫기</button>
+      </div>
       <form onsubmit="handleNicknameChangeSubmit(event)">
-        <label>현재 비밀번호</label>
-        <input type="password" id="verifyPasswordInput" required minlength="6" placeholder="현재 비밀번호 입력" />
-
-        <label>새 닉네임</label>
-        <input type="text" id="newNicknameInput" required maxlength="24" placeholder="변경할 닉네임 입력" />
-
-        <div class="modal-actions">
+        <div style="margin-bottom: 12px;">
+          <label for="nickCurrentPassword">현재 비밀번호 확인</label>
+          <input id="nickCurrentPassword" type="password" required placeholder="현재 계정의 비밀번호를 입력하세요" />
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="nickNewValue">새 닉네임</label>
+          <input id="nickNewValue" type="text" required minlength="2" maxlength="24" placeholder="변경할 닉네임 (2~24자)" />
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
           <button type="button" class="btn-secondary" onclick="closeNicknameModal()">취소</button>
-          <button type="submit" class="btn-primary" id="nicknameSaveBtn">비밀번호 확인 후 변경</button>
+          <button type="submit" class="btn-primary" id="nickSubmitBtn">비밀번호 확인 후 변경</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 관리자 답변 작성 모달 -->
-  <div class="modal-backdrop hidden" id="replyModal" onclick="handleReplyBackdropClick(event)">
-    <div class="modal-card">
-      <h2 style="margin-bottom:8px;">개발자 답변 작성</h2>
-      <p class="muted" id="replyModalTitle" style="margin-bottom:14px;"></p>
+  <!-- 관리자용 사용자 닉네임 변경 모달 -->
+  <div class="modal-backdrop" id="adminNickModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 style="margin:0;">사용자 닉네임 변경</h2>
+        <button class="btn-secondary btn-sm" onclick="closeAdminNickModal()">닫기</button>
+      </div>
+      <form onsubmit="handleAdminNicknameSubmit(event)">
+        <input type="hidden" id="adminTargetUserId" />
+        <input type="hidden" id="adminTargetOldNickname" />
+        <div style="margin-bottom: 12px;">
+          <label>대상 계정</label>
+          <div id="adminTargetUserInfo" class="muted" style="padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;"></div>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="adminNewNicknameInput">새 닉네임</label>
+          <input id="adminNewNicknameInput" type="text" required minlength="2" maxlength="24" placeholder="변경할 닉네임 (2~24자)" />
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn-secondary" onclick="closeAdminNickModal()">취소</button>
+          <button type="submit" class="btn-primary" id="adminNickSubmitBtn">닉네임 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 관리자 피드백 답변 모달 -->
+  <div class="modal-backdrop" id="replyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 style="margin:0;">공식 답변 작성 / 수정</h2>
+        <button class="btn-secondary btn-sm" onclick="closeReplyModal()">닫기</button>
+      </div>
       <form onsubmit="handleReplySubmit(event)">
-        <label>회원에게 표시할 답변 (비워두고 저장하면 답변이 삭제됩니다)</label>
-        <textarea id="replyContentInput" rows="4" placeholder="예: 다음 v1.0.5 패치에 예외 창 자동 저장 기능으로 반영 예정입니다."></textarea>
-        <div class="modal-actions">
+        <input type="hidden" id="replyFeedbackId" />
+        <div style="margin-bottom: 16px;">
+          <label for="replyTextarea">답변 내용 (비워두고 저장하면 답변이 삭제됩니다)</label>
+          <textarea id="replyTextarea" placeholder="회원 피드백에 대한 반영 계획이나 안내를 입력하세요."></textarea>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
           <button type="button" class="btn-secondary" onclick="closeReplyModal()">취소</button>
-          <button type="submit" class="btn-primary" id="replySaveBtn">답변 저장</button>
+          <button type="submit" class="btn-primary" id="replySubmitBtn">답변 저장</button>
         </div>
       </form>
     </div>
@@ -657,253 +548,249 @@
   <script>
     const SUPABASE_URL = "https://ibrbgawptprqbvjmmuxt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_q7REQTIHmEMT_gCiKBpfrA_RYDm6egY";
-
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const FEEDBACK_STATUS_OPTIONS = ["접수됨", "검토 중", "개발 예정", "반영 완료", "보류"];
-
-    let authMode = "login";
     let currentUser = null;
     let currentProfile = null;
-    let releasesCache = [];
+    let authMode = "login";
+    let activeTab = "download";
     let feedbacksCache = [];
-    let editingReplyFeedbackId = null;
+    let adminUsersCache = [];
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    function formatReleaseDate(dateStr) {
-      if (!dateStr) return "";
-      const d = new Date(dateStr);
-      if (Number.isNaN(d.getTime())) return "";
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDateTime(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return String(isoStr);
       return d.toLocaleString("ko-KR", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit"
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit"
       });
     }
 
-    function getStatusBadgeClass(statusText) {
-      if (statusText === "반영 완료") return "approved";
-      if (statusText === "개발 예정") return "info";
-      if (statusText === "검토 중") return "pending";
-      if (statusText === "보류") return "rejected";
-      return "approved";
+    function openAuthModal(mode = "login") {
+      setAuthMode(mode);
+      document.getElementById("authModal").classList.add("open");
     }
 
-    function canWriteFeedback() {
-      return Boolean(currentProfile && (currentProfile.status === "approved" || currentProfile.is_admin));
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
     }
 
-    function switchAuthMode(mode) {
+    function setAuthMode(mode) {
       authMode = mode;
-      document.getElementById("modeLoginBtn").classList.toggle("active", mode === "login");
-      document.getElementById("modeSignupBtn").classList.toggle("active", mode === "signup");
-      document.getElementById("nicknameField").classList.toggle("hidden", mode === "login");
-      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "로그인" : "회원가입 신청";
+      const isSignup = mode === "signup";
+      document.getElementById("authModalTitle").textContent = isSignup ? "회원가입 신청" : "로그인";
+      document.getElementById("authSubmitBtn").textContent = isSignup ? "회원가입 신청" : "로그인";
+      document.getElementById("signupFields").classList.toggle("hidden", !isSignup);
+      document.getElementById("modeLoginBtn").className = isSignup ? "btn-secondary btn-sm" : "btn-primary btn-sm";
+      document.getElementById("modeSignupBtn").className = isSignup ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const nickname = document.getElementById("authNickname").value.trim();
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
+
+      try {
+        if (authMode === "signup") {
+          const { error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { nickname: nickname || email.split("@")[0] } }
+          });
+          if (error) throw error;
+          showToast("회원가입이 완료되었습니다. 관리자 승인을 기다려 주세요.");
+          closeAuthModal();
+          await refreshSession();
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          showToast("로그인되었습니다.");
+          closeAuthModal();
+          await refreshSession();
+        }
+      } catch (err) {
+        alert("인증 오류: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      activeTab = "download";
+      showToast("로그아웃되었습니다.");
+      renderUI();
     }
 
     function openNicknameModal() {
       if (!currentUser || !currentProfile) return;
-      document.getElementById("verifyPasswordInput").value = "";
-      document.getElementById("newNicknameInput").value = currentProfile.nickname || "";
-      document.getElementById("nicknameModal").classList.remove("hidden");
-      document.getElementById("verifyPasswordInput").focus();
+      document.getElementById("nickCurrentPassword").value = "";
+      document.getElementById("nickNewValue").value = currentProfile.nickname || "";
+      document.getElementById("nicknameModal").classList.add("open");
+      document.getElementById("nickCurrentPassword").focus();
     }
 
     function closeNicknameModal() {
-      document.getElementById("nicknameModal").classList.add("hidden");
-      document.getElementById("verifyPasswordInput").value = "";
-    }
-
-    function handleBackdropClick(e) {
-      if (e.target && e.target.id === "nicknameModal") {
-        closeNicknameModal();
-      }
-    }
-
-    function openReplyModalByIndex(idx) {
-      const fb = feedbacksCache[idx];
-      if (!fb || !currentProfile || !currentProfile.is_admin) return;
-      editingReplyFeedbackId = fb.id;
-      document.getElementById("replyModalTitle").textContent = `대상 글: ${fb.title}`;
-      document.getElementById("replyContentInput").value = fb.admin_reply || "";
-      document.getElementById("replyModal").classList.remove("hidden");
-      document.getElementById("replyContentInput").focus();
-    }
-
-    function closeReplyModal() {
-      document.getElementById("replyModal").classList.add("hidden");
-      editingReplyFeedbackId = null;
-    }
-
-    function handleReplyBackdropClick(e) {
-      if (e.target && e.target.id === "replyModal") {
-        closeReplyModal();
-      }
-    }
-
-    async function handleReplySubmit(e) {
-      e.preventDefault();
-      if (!editingReplyFeedbackId || !currentProfile || !currentProfile.is_admin) return;
-      const btn = document.getElementById("replySaveBtn");
-      const newReply = document.getElementById("replyContentInput").value.trim();
-      btn.disabled = true;
-      btn.textContent = "저장 중...";
-
-      try {
-        const { error } = await sb
-          .from("feedbacks")
-          .update({ admin_reply: newReply || null })
-          .eq("id", editingReplyFeedbackId);
-
-        if (error) throw error;
-        closeReplyModal();
-        showToast("개발자 답변이 저장되었습니다.");
-        await loadFeedbacks();
-      } catch (err) {
-        alert("답변 저장 실패: " + (err.message || "요청을 처리하지 못했습니다."));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "답변 저장";
-      }
+      document.getElementById("nicknameModal").classList.remove("open");
     }
 
     async function handleNicknameChangeSubmit(e) {
       e.preventDefault();
-      if (!currentUser || !currentUser.email) return;
+      if (!currentUser || !currentProfile) return;
 
-      const inputPassword = document.getElementById("verifyPasswordInput").value;
-      const newNickname = document.getElementById("newNicknameInput").value.trim();
-      const btn = document.getElementById("nicknameSaveBtn");
-
-      if (!newNickname) {
-        alert("새 닉네임을 입력해 주세요.");
+      const currentPassword = document.getElementById("nickCurrentPassword").value;
+      const newNickname = document.getElementById("nickNewValue").value.trim();
+      if (newNickname.length < 2 || newNickname.length > 24) {
+        alert("닉네임은 2자 이상 24자 이하로 입력해 주세요.");
         return;
       }
 
+      const btn = document.getElementById("nickSubmitBtn");
       btn.disabled = true;
-      btn.textContent = "확인 중...";
+      btn.textContent = "비밀번호 확인 중...";
 
       try {
-        const { data: reauthData, error: reauthError } = await sb.auth.signInWithPassword({
+        const { error: reauthErr } = await sb.auth.signInWithPassword({
           email: currentUser.email,
-          password: inputPassword
+          password: currentPassword
         });
-        if (reauthError || !reauthData?.user) {
-          throw new Error("비밀번호가 일치하지 않습니다.");
+        if (reauthErr) {
+          alert("현재 비밀번호가 일치하지 않습니다.");
+          return;
         }
 
-        const activeUser = reauthData.user;
-        const { error: authMetaError } = await sb.auth.updateUser({
-          data: { nickname: newNickname }
-        });
-        if (authMetaError) {
-          throw authMetaError;
-        }
-
-        const { data: updatedRows, error: profileError } = await sb
+        btn.textContent = "닉네임 저장 중...";
+        const { data: updatedRow, error: profErr } = await sb
           .from("profiles")
           .update({ nickname: newNickname })
-          .eq("id", activeUser.id)
-          .select();
+          .eq("id", currentUser.id)
+          .select()
+          .maybeSingle();
 
-        if (profileError) {
-          throw profileError;
+        if (profErr) throw profErr;
+        if (!updatedRow) {
+          throw new Error("프로필 행이 수정되지 않았습니다. Supabase profiles 업데이트 정책을 확인해 주세요.");
         }
-        if (!updatedRows || updatedRows.length === 0) {
-          throw new Error("프로필 닉네임이 DB에 반영되지 않았습니다. Supabase profiles 테이블의 UPDATE 정책(RLS)을 확인해 주세요.");
-        }
 
-        await sb
-          .from("feedbacks")
-          .update({ author_nickname: newNickname })
-          .eq("user_id", activeUser.id);
+        await sb.auth.updateUser({ data: { nickname: newNickname } }).catch(() => {});
+        await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", currentUser.id).catch(() => {});
 
-        currentUser = activeUser;
-        currentProfile = updatedRows[0];
-
+        currentProfile = { ...currentProfile, nickname: updatedRow.nickname };
         closeNicknameModal();
         renderUI();
-        await loadFeedbacks();
+        showToast("닉네임이 변경되었습니다.");
+
         if (currentProfile.is_admin) {
           await loadAdminUsers();
         }
-        showToast("비밀번호 확인 후 닉네임이 변경되었습니다.");
+        await loadFeedbacks();
       } catch (err) {
-        alert("닉네임 변경 실패: " + (err.message || "요청을 처리하지 못했습니다."));
+        alert("닉네임 변경 실패: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "비밀번호 확인 후 변경";
       }
     }
 
-    async function handleAuthSubmit(e) {
+    function openAdminNickModal(userId) {
+      const target = adminUsersCache.find(u => u.id === userId);
+      if (!target) return;
+      document.getElementById("adminTargetUserId").value = target.id;
+      document.getElementById("adminTargetOldNickname").value = target.nickname || "";
+      document.getElementById("adminTargetUserInfo").textContent = `${target.nickname} (${target.email})`;
+      document.getElementById("adminNewNicknameInput").value = target.nickname || "";
+      document.getElementById("adminNickModal").classList.add("open");
+      document.getElementById("adminNewNicknameInput").focus();
+    }
+
+    function closeAdminNickModal() {
+      document.getElementById("adminNickModal").classList.remove("open");
+    }
+
+    async function handleAdminNicknameSubmit(e) {
       e.preventDefault();
-      const email = document.getElementById("emailInput").value.trim();
-      const password = document.getElementById("passwordInput").value;
-      const nickname = document.getElementById("nicknameInput").value.trim();
-      const btn = document.getElementById("authSubmitBtn");
+      if (!currentProfile?.is_admin) return;
+
+      const userId = document.getElementById("adminTargetUserId").value;
+      const newNickname = document.getElementById("adminNewNicknameInput").value.trim();
+      if (newNickname.length < 2 || newNickname.length > 24) {
+        alert("닉네임은 2자 이상 24자 이하로 입력해 주세요.");
+        return;
+      }
+
+      const btn = document.getElementById("adminNickSubmitBtn");
       btn.disabled = true;
+      btn.textContent = "저장 중...";
 
       try {
-        let userObj = null;
-        if (authMode === "signup") {
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password,
-            options: { data: { nickname: nickname || email.split("@")[0] } }
-          });
-          if (error) throw error;
-          userObj = data?.user || null;
-          showToast("회원가입이 완료되었습니다!");
-        } else {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          userObj = data?.user || null;
-          showToast("로그인되었습니다.");
+        const { data: updatedRow, error } = await sb
+          .from("profiles")
+          .update({ nickname: newNickname })
+          .eq("id", userId)
+          .select()
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!updatedRow) {
+          throw new Error("닉네임이 수정되지 않았습니다. 관리자 권한 정책을 확인해 주세요.");
         }
-        await refreshSession(userObj);
+
+        await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", userId).catch(() => {});
+
+        if (currentUser && currentUser.id === userId) {
+          currentProfile = { ...currentProfile, nickname: updatedRow.nickname };
+          renderUserBar();
+        }
+
+        closeAdminNickModal();
+        showToast(`${updatedRow.email} 계정의 닉네임이 "${updatedRow.nickname}"(으)로 변경되었습니다.`);
+        await loadAdminUsers();
+        await loadFeedbacks();
       } catch (err) {
-        alert("오류: " + (err.message || "요청을 처리하지 못했습니다."));
+        alert("사용자 닉네임 변경 실패: " + err.message);
       } finally {
         btn.disabled = false;
+        btn.textContent = "닉네임 저장";
       }
     }
 
-    async function handleLogout() {
-      closeNicknameModal();
-      closeReplyModal();
-      await sb.auth.signOut();
-      currentUser = null;
-      currentProfile = null;
-      renderUI();
-      showToast("로그아웃되었습니다.");
-    }
-
-    async function refreshSession(passedUser = null) {
-      let user = passedUser;
-      if (!user) {
-        const { data } = await sb.auth.getUser();
-        user = data?.user || null;
-      }
-      currentUser = user;
-
+    async function refreshSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session ? session.user : null;
       if (currentUser) {
-        const { data } = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+        const { data, error } = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+        if (error) {
+          alert("프로필 조회 오류: " + error.message);
+        }
         currentProfile = data || {
           id: currentUser.id,
           email: currentUser.email,
           nickname: currentUser.user_metadata?.nickname || currentUser.email.split("@")[0],
-          status: currentUser.email === "tkddbs8707@naver.com" ? "approved" : "pending",
-          is_admin: currentUser.email === "tkddbs8707@naver.com"
+          status: "approved",
+          is_admin: true
         };
       } else {
         currentProfile = null;
@@ -911,203 +798,230 @@
       renderUI();
     }
 
-    function renderUI() {
-      const authSec = document.getElementById("authSection");
-      const appSec = document.getElementById("appSection");
-      const userBar = document.getElementById("userBar");
+    function renderUserBar() {
+      const badge = document.getElementById("statusBadge");
+      const openAuthBtn = document.getElementById("openAuthBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
 
       if (!currentUser || !currentProfile) {
-        authSec.classList.remove("hidden");
-        appSec.classList.add("hidden");
-        userBar.innerHTML = `<span class="badge">비로그인 상태</span>`;
+        badge.className = "badge";
+        badge.textContent = "비로그인";
+        openAuthBtn.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
         return;
       }
 
-      authSec.classList.add("hidden");
-      appSec.classList.remove("hidden");
+      openAuthBtn.classList.add("hidden");
+      logoutBtn.classList.remove("hidden");
 
-      const statusLabel = { approved: "승인 완료", pending: "승인 대기", rejected: "승인 거절" }[currentProfile.status] || currentProfile.status;
-      userBar.innerHTML = `
-        <span style="font-weight:700; font-size:0.9rem;">${escapeHtml(currentProfile.nickname)}</span>
-        <span class="badge ${currentProfile.status}">${statusLabel}</span>
-        ${currentProfile.is_admin ? `<span class="badge admin">관리자</span>` : ""}
-        <button class="btn-secondary btn-sm" onclick="handleLogout()">로그아웃</button>
-      `;
-
-      const isApproved = currentProfile.status === "approved" || currentProfile.is_admin;
-      document.getElementById("pendingNotice").classList.toggle("hidden", currentProfile.status !== "pending" || currentProfile.is_admin);
-      document.getElementById("rejectedNotice").classList.toggle("hidden", currentProfile.status !== "rejected" || currentProfile.is_admin);
-      document.getElementById("approvedDownloadArea").classList.toggle("hidden", !isApproved);
-      document.getElementById("adminTabBtn").classList.toggle("hidden", !currentProfile.is_admin);
-
-      const allowFeedbackWrite = canWriteFeedback();
-      document.getElementById("feedbackFormCard").classList.toggle("hidden", !allowFeedbackWrite);
-      document.getElementById("feedbackLockedNotice").classList.toggle("hidden", allowFeedbackWrite);
-
-      if (isApproved) loadReleases();
-      loadFeedbacks();
-      if (currentProfile.is_admin) loadAdminUsers();
+      const statusText = currentProfile.status === "approved"
+        ? "승인 완료"
+        : currentProfile.status === "rejected"
+          ? "승인 거절"
+          : "승인 대기";
+      const adminText = currentProfile.is_admin ? " · 관리자" : "";
+      badge.className = `badge ${currentProfile.status} ${currentProfile.is_admin ? "admin" : ""}`;
+      badge.textContent = `${currentProfile.nickname} · ${statusText}${adminText}`;
     }
 
-    function openTab(tabId) {
-      ["downloadTab", "feedbackTab", "adminTab", "guideTab"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", id !== tabId);
-      });
-      document.querySelectorAll(".tabs .tab-btn[data-tab]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tabId);
-      });
-      if (tabId === "adminTab" && currentProfile && currentProfile.is_admin) {
-        loadAdminUsers();
+    function renderUI() {
+      renderUserBar();
+
+      const guestCard = document.getElementById("guestCard");
+      const pendingCard = document.getElementById("pendingCard");
+      const mainTabs = document.getElementById("mainTabs");
+      const tabAdminBtn = document.getElementById("tabAdminBtn");
+
+      if (!currentUser || !currentProfile) {
+        guestCard.classList.remove("hidden");
+        pendingCard.classList.add("hidden");
+        mainTabs.classList.add("hidden");
+        document.getElementById("downloadTab").classList.add("hidden");
+        document.getElementById("feedbackTab").classList.add("hidden");
+        document.getElementById("manualTab").classList.add("hidden");
+        document.getElementById("adminTab").classList.add("hidden");
+        return;
       }
-    }
 
-    function sanitizeFileBaseName(rawTitle, fallbackBase) {
-      const cleaned = String(rawTitle || fallbackBase || "FocusGuard")
-        .replace(/[\\/:*?"<>|]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-      return cleaned || fallbackBase || "FocusGuard";
-    }
+      guestCard.classList.add("hidden");
+      mainTabs.classList.remove("hidden");
 
-    function getFileExtension(filePath, fallbackExt = ".exe") {
-      const cleanPath = String(filePath || "").split("?")[0];
-      const dotIdx = cleanPath.lastIndexOf(".");
-      if (dotIdx > 0) {
-        const ext = cleanPath.slice(dotIdx).toLowerCase();
-        if (/^\.[a-z0-9]{1,8}$/.test(ext)) return ext;
+      const isAdmin = !!currentProfile.is_admin;
+      const isApproved = currentProfile.status === "approved" || isAdmin;
+      tabAdminBtn.classList.toggle("hidden", !isAdmin);
+
+      if (activeTab === "admin" && !isAdmin) {
+        activeTab = "download";
       }
-      return fallbackExt;
+
+      document.getElementById("feedbackFormCard").classList.toggle("hidden", !isApproved);
+      document.getElementById("feedbackLockedNotice").classList.toggle("hidden", isApproved);
+
+      if (!isApproved && activeTab === "download") {
+        pendingCard.classList.remove("hidden");
+        document.getElementById("pendingTitle").textContent =
+          currentProfile.status === "rejected" ? "가입 신청이 거절되었습니다" : "관리자 승인 대기 중입니다";
+        document.getElementById("pendingDesc").textContent =
+          currentProfile.status === "rejected"
+            ? "현재 계정은 다운로드가 제한되어 있습니다. 관리자(tkddbs8707@naver.com)에게 문의해 주세요."
+            : "회원가입이 완료되었습니다. 관리자가 승인하면 최신 버전 다운로드와 피드백 작성이 열립니다. (업데이트 피드백·사용설명서 탭은 바로 확인 가능)";
+        document.getElementById("downloadTab").classList.add("hidden");
+      } else {
+        pendingCard.classList.add("hidden");
+        document.getElementById("downloadTab").classList.toggle("hidden", activeTab !== "download");
+      }
+
+      document.getElementById("feedbackTab").classList.toggle("hidden", activeTab !== "feedback");
+      document.getElementById("manualTab").classList.toggle("hidden", activeTab !== "manual");
+      document.getElementById("adminTab").classList.toggle("hidden", activeTab !== "admin" || !isAdmin);
+
+      document.getElementById("tabDownloadBtn").classList.toggle("active", activeTab === "download");
+      document.getElementById("tabFeedbackBtn").classList.toggle("active", activeTab === "feedback");
+      document.getElementById("tabManualBtn").classList.toggle("active", activeTab === "manual");
+      document.getElementById("tabAdminBtn").classList.toggle("active", activeTab === "admin");
+
+      if (isApproved && activeTab === "download") loadReleases();
+      if (activeTab === "feedback") loadFeedbacks();
+      if (isAdmin && activeTab === "admin") loadAdminUsers();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      renderUI();
     }
 
     function buildTitleDownloadName(title, version, filePath) {
-      const ext = getFileExtension(filePath, ".exe");
-      const baseTitle = sanitizeFileBaseName(title, `FocusGuard ${version || ""}`.trim());
-      if (baseTitle.toLowerCase().endsWith(ext)) {
-        return baseTitle;
+      const cleanPath = String(filePath || "").replace(/^\d+_/, "");
+      const extMatch = cleanPath.match(/\.[a-zA-Z0-9]{1,8}$/);
+      const ext = extMatch ? extMatch[0] : ".zip";
+
+      let baseName = String(title || "")
+        .trim()
+        .replace(/[\\/:*?"<>|]/g, "")
+        .replace(/\s+/g, " ");
+
+      if (!baseName) {
+        const verPart = String(version || "v1.0.0").trim().replace(/[\\/:*?"<>|]/g, "");
+        baseName = `FocusGuard ${verPart}`;
       }
-      return `${baseTitle}${ext}`;
+
+      if (baseName.toLowerCase().endsWith(ext.toLowerCase())) {
+        return baseName;
+      }
+      return `${baseName}${ext}`;
     }
 
-    function buildStorageObjectName(version, originalFileName) {
-      const ext = getFileExtension(originalFileName, ".exe");
-      const safeVer = String(version || "release")
+    function buildStorageSafeName(version, fileName) {
+      const cleanOrig = String(fileName || "release.zip").replace(/^\d+_/, "");
+      const extMatch = cleanOrig.match(/\.[a-zA-Z0-9]{1,8}$/);
+      const ext = extMatch ? extMatch[0].toLowerCase() : ".zip";
+      const safeVer = String(version || "v1_0_0")
         .trim()
-        .replace(/[^a-zA-Z0-9._-]/g, "_") || "release";
-      return `FocusGuard_${safeVer}${ext}`;
+        .replace(/[^a-zA-Z0-9._-]/g, "_");
+      return `FocusGuard_${safeVer}_${Date.now()}${ext}`;
     }
 
     async function loadReleases() {
-      const container = document.getElementById("releaseListContainer");
-      const isAdmin = Boolean(currentProfile && currentProfile.is_admin);
+      const box = document.getElementById("releasesList");
       const { data, error } = await sb.from("releases").select("*").order("created_at", { ascending: false });
-      if (error || !data || data.length === 0) {
-        releasesCache = [];
-        container.innerHTML = `<p class="muted">아직 등록된 배포 파일이 없습니다. 관리자가 첫 버전을 업로드하면 여기에 표시됩니다.</p>`;
+      if (error) {
+        box.innerHTML = `<p class="muted">배포 목록 오류: ${escapeHtml(error.message)}</p>`;
         return;
       }
-      releasesCache = data;
-      container.innerHTML = data.map((r, idx) => {
-        const formattedDate = formatReleaseDate(r.created_at);
+      if (!data || data.length === 0) {
+        box.innerHTML = `<p class="muted">아직 등록된 배포 파일이 없습니다.</p>`;
+        return;
+      }
+
+      const isAdmin = !!currentProfile?.is_admin;
+      box.innerHTML = data.map(r => {
+        const downloadName = buildTitleDownloadName(r.title, r.version, r.file_path);
+        const dateText = formatDateTime(r.created_at);
         return `
-          <div class="release-box">
-            <div style="flex:1; min-width:240px;">
-              <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+          <div class="release-item">
+            <div class="release-head">
+              <div class="release-title-wrap">
                 <span class="badge approved">${escapeHtml(r.version)}</span>
-                ${idx === 0 ? `<span class="badge admin">최신</span>` : ""}
                 <strong>${escapeHtml(r.title)}</strong>
-                ${formattedDate ? `<span class="release-date">· 업데이트: ${escapeHtml(formattedDate)}</span>` : ""}
+                ${dateText ? `<span class="release-date">· 업데이트: ${escapeHtml(dateText)}</span>` : ""}
               </div>
-              <pre class="muted" style="white-space:pre-wrap; font-family:inherit; margin-top:6px;">${escapeHtml(r.notes)}</pre>
-              ${r.sha256 ? `<div class="hash-box">SHA-256: ${escapeHtml(r.sha256)}</div>` : ""}
+              <div class="release-actions">
+                <button class="btn-primary btn-sm" onclick='downloadRelease(${JSON.stringify(r.file_path)}, ${JSON.stringify(downloadName)})'>
+                  다운로드
+                </button>
+                ${isAdmin ? `
+                  <button class="btn-danger btn-sm" onclick='deleteRelease(${JSON.stringify(r.id)}, ${JSON.stringify(r.file_path || "")}, ${JSON.stringify(r.title || r.version)})'>
+                    삭제
+                  </button>
+                ` : ""}
+              </div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <button class="btn-primary" onclick="downloadReleaseByIndex(${idx})">다운로드</button>
-              ${r.sha256 ? `<button class="btn-secondary btn-sm" onclick="copyText('${escapeHtml(r.sha256)}')">해시 복사</button>` : ""}
-              ${isAdmin ? `<button class="btn-danger btn-sm" id="delRelBtn_${idx}" onclick="deleteReleaseByIndex(${idx})">삭제</button>` : ""}
-            </div>
+            <p class="muted" style="white-space: pre-line;">${escapeHtml(r.notes)}</p>
+            ${r.sha256 ? `
+              <div class="sha-box">
+                <span>SHA-256: ${escapeHtml(r.sha256)}</span>
+                <button class="btn-secondary btn-sm" onclick='copyText(${JSON.stringify(r.sha256)})'>복사</button>
+              </div>
+            ` : ""}
           </div>
         `;
       }).join("");
     }
 
-    async function deleteReleaseByIndex(idx) {
-      const r = releasesCache[idx];
-      if (!r || !currentProfile || !currentProfile.is_admin) {
-        alert("관리자 권한이 없거나 대상 항목을 찾을 수 없습니다.");
-        return;
-      }
-
-      const ok = confirm(`${r.version} (${r.title}) 배포 버전을 삭제하시겠습니까?\n다운로드 목록과 저장된 파일이 제거됩니다.`);
-      if (!ok) return;
-
-      const btn = document.getElementById(`delRelBtn_${idx}`);
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "삭제 중...";
-      }
-
-      showToast(`${r.version} 버전을 삭제하는 중...`);
-      try {
-        if (r.file_path) {
-          await sb.storage.from("releases").remove([r.file_path]);
-        }
-
-        const { data: deletedRows, error } = await sb
-          .from("releases")
-          .delete()
-          .eq("id", r.id)
-          .select();
-
-        if (error) throw error;
-        if (!deletedRows || deletedRows.length === 0) {
-          throw new Error("DB에서 삭제된 행이 없습니다. Supabase releases 테이블의 DELETE 정책(RLS)을 확인해 주세요.");
-        }
-
-        showToast(`${r.version} 버전이 삭제되었습니다.`);
-        await loadReleases();
-      } catch (err) {
-        alert("삭제 실패: " + (err.message || "배포 항목을 지우지 못했습니다."));
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "삭제";
-        }
-      }
-    }
-
-    async function downloadReleaseByIndex(idx) {
-      const r = releasesCache[idx];
-      if (!r) return;
-      showToast("파일을 준비하는 중...");
-      const downloadName = buildTitleDownloadName(r.title, r.version, r.file_path);
-      const { data, error } = await sb.storage.from("releases").createSignedUrl(r.file_path, 60, {
-        download: downloadName
+    async function downloadRelease(filePath, downloadName) {
+      showToast("파일을 내려받는 중...");
+      const finalName = downloadName || "FocusGuard.zip";
+      const { data, error } = await sb.storage.from("releases").createSignedUrl(filePath, 60, {
+        download: finalName
       });
-      if (error || !data || !data.signedUrl) {
-        alert("다운로드 권한이 없거나 파일을 찾을 수 없습니다: " + (error ? error.message : ""));
+      if (error || !data?.signedUrl) {
+        alert("다운로드 링크 생성 실패: " + (error ? error.message : ""));
         return;
       }
 
       try {
         const res = await fetch(data.signedUrl);
-        if (!res.ok) throw new Error("파일 응답 오류 (" + res.status + ")");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const blob = await res.blob();
         const blobUrl = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = blobUrl;
-        a.download = downloadName;
+        a.download = finalName;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-        showToast(`${downloadName} 다운로드를 시작합니다.`);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        showToast(`"${finalName}" 다운로드가 시작되었습니다.`);
       } catch {
         const a = document.createElement("a");
         a.href = data.signedUrl;
-        a.download = downloadName;
+        a.download = finalName;
         document.body.appendChild(a);
         a.click();
         a.remove();
       }
+    }
+
+    async function deleteRelease(releaseId, filePath, label) {
+      if (!currentProfile?.is_admin) return;
+      if (!confirm(`"${label}" 배포 버전을 삭제하시겠습니까?`)) return;
+
+      try {
+        if (filePath) {
+          await sb.storage.from("releases").remove([filePath]).catch(() => {});
+        }
+        const { error } = await sb.from("releases").delete().eq("id", releaseId);
+        if (error) throw error;
+        showToast("배포 버전이 삭제되었습니다.");
+        loadReleases();
+      } catch (err) {
+        alert("삭제 실패: " + err.message);
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+      showToast("SHA-256 해시가 복사되었습니다.");
     }
 
     async function computeSha256(file) {
@@ -1118,6 +1032,11 @@
 
     async function publishRelease(e) {
       e.preventDefault();
+      if (!currentProfile?.is_admin) {
+        alert("관리자만 배포할 수 있습니다.");
+        return;
+      }
+
       const version = document.getElementById("relVersion").value.trim();
       const title = document.getElementById("relTitle").value.trim();
       const notes = document.getElementById("relNotes").value.trim();
@@ -1130,17 +1049,18 @@
 
       try {
         const sha256 = await computeSha256(file);
-        const storageName = buildStorageObjectName(version, file.name);
-        const { error: upErr } = await sb.storage.from("releases").upload(storageName, file, { upsert: true });
+        const storagePath = buildStorageSafeName(version, file.name);
+        const { error: upErr } = await sb.storage.from("releases").upload(storagePath, file, { upsert: true });
         if (upErr) throw upErr;
 
         const { error: dbErr } = await sb.from("releases").insert({
-          version, title, notes, sha256, file_path: storageName
+          version, title, notes, sha256, file_path: storagePath
         });
         if (dbErr) throw dbErr;
 
         e.target.reset();
-        showToast(`${title} 배포가 성공적으로 게시되었습니다!`);
+        const downloadName = buildTitleDownloadName(title, version, file.name);
+        showToast(`${version} (${downloadName}) 게시 완료!`);
         loadReleases();
       } catch (err) {
         alert("배포 업로드 실패: " + err.message);
@@ -1152,163 +1072,220 @@
 
     async function submitFeedback(e) {
       e.preventDefault();
-      if (!canWriteFeedback()) {
-        alert("승인 완료된 회원만 피드백을 작성할 수 있습니다.");
+      if (!currentUser || !currentProfile) return;
+      const canWrite = currentProfile.status === "approved" || !!currentProfile.is_admin;
+      if (!canWrite) {
+        alert("승인된 회원만 피드백을 작성할 수 있습니다.");
         return;
       }
 
       const category = document.getElementById("fbCategory").value;
       const title = document.getElementById("fbTitle").value.trim();
       const content = document.getElementById("fbContent").value.trim();
+      const btn = document.getElementById("fbSubmitBtn");
+      btn.disabled = true;
 
-      const { error } = await sb.from("feedbacks").insert({
-        user_id: currentUser.id,
-        author_nickname: currentProfile.nickname,
-        category,
-        title,
-        content
-      });
-      if (error) { alert("등록 실패: " + error.message); return; }
-      e.target.reset();
-      showToast("피드백이 등록되었습니다.");
-      loadFeedbacks();
-    }
-
-    async function changeFeedbackStatus(id, newStatus) {
-      if (!currentProfile || !currentProfile.is_admin) return;
-      const { error } = await sb
-        .from("feedbacks")
-        .update({ status: newStatus })
-        .eq("id", id);
-
-      if (error) {
-        alert("상태 변경 실패: " + error.message);
+      try {
+        const { error } = await sb.from("feedbacks").insert({
+          user_id: currentUser.id,
+          author_nickname: currentProfile.nickname,
+          category,
+          title,
+          content,
+          status: "검토 중",
+          votes: []
+        });
+        if (error) throw error;
+        e.target.reset();
+        showToast("피드백이 등록되었습니다.");
         loadFeedbacks();
-        return;
+      } catch (err) {
+        alert("피드백 등록 실패: " + err.message);
+      } finally {
+        btn.disabled = false;
       }
-      showToast(`진행 상태가 "${newStatus}"(으)로 변경되었습니다.`);
-      loadFeedbacks();
     }
 
-    async function deleteFeedbackByIndex(idx) {
-      const fb = feedbacksCache[idx];
-      if (!fb || !currentUser) return;
-
-      const isOwner = fb.user_id === currentUser.id;
-      const isAdmin = Boolean(currentProfile && currentProfile.is_admin);
-      if (!isOwner && !isAdmin) {
-        alert("삭제 권한이 없습니다.");
-        return;
+    function getStatusSelectClass(status) {
+      switch (status) {
+        case "검토 중": return "status-select st-review";
+        case "개발 예정": return "status-select st-planned";
+        case "반영 완료": return "status-select st-done";
+        case "보류": return "status-select st-hold";
+        default: return "status-select st-new";
       }
-
-      const ok = confirm(`"${fb.title}" 피드백을 삭제하시겠습니까?`);
-      if (!ok) return;
-
-      const { data: deletedRows, error } = await sb
-        .from("feedbacks")
-        .delete()
-        .eq("id", fb.id)
-        .select();
-
-      if (error) {
-        alert("삭제 실패: " + error.message);
-        return;
-      }
-      if (!deletedRows || deletedRows.length === 0) {
-        alert("삭제된 항목이 없습니다. Supabase feedbacks 테이블의 DELETE 정책을 확인해 주세요.");
-        return;
-      }
-
-      showToast("피드백이 삭제되었습니다.");
-      loadFeedbacks();
     }
 
     async function loadFeedbacks() {
-      const container = document.getElementById("feedbackListContainer");
+      const box = document.getElementById("feedbacksList");
       const { data, error } = await sb.from("feedbacks").select("*").order("created_at", { ascending: false });
-      if (error || !data || data.length === 0) {
-        feedbacksCache = [];
-        container.innerHTML = `<p class="muted">아직 등록된 피드백이 없습니다. 첫 번째 의견을 남겨보세요!</p>`;
+      if (error) {
+        box.innerHTML = `<p class="muted">피드백 불러오기 오류: ${escapeHtml(error.message)}</p>`;
         return;
       }
-      feedbacksCache = data;
-      const isAdmin = Boolean(currentProfile && currentProfile.is_admin);
+      feedbacksCache = data || [];
+      if (feedbacksCache.length === 0) {
+        box.innerHTML = `<p class="muted">아직 등록된 피드백이 없습니다.</p>`;
+        return;
+      }
 
-      container.innerHTML = data.map((fb, idx) => {
-        const votes = fb.votes || [];
-        const voted = currentUser ? votes.includes(currentUser.id) : false;
-        const canDelete = Boolean(currentUser && (fb.user_id === currentUser.id || isAdmin));
-        const currentStatus = fb.status || "접수됨";
-        const optionsList = FEEDBACK_STATUS_OPTIONS.includes(currentStatus)
-          ? FEEDBACK_STATUS_OPTIONS
-          : [currentStatus, ...FEEDBACK_STATUS_OPTIONS];
+      const isAdmin = !!currentProfile?.is_admin;
+      const statusOptions = ["접수됨", "검토 중", "개발 예정", "반영 완료", "보류"];
+
+      box.innerHTML = feedbacksCache.map(fb => {
+        const votes = Array.isArray(fb.votes) ? fb.votes : [];
+        const voted = currentUser && votes.includes(currentUser.id);
+        const canDelete = currentUser && (fb.user_id === currentUser.id || isAdmin);
 
         const statusControlHtml = isAdmin
-          ? `<select class="status-select" aria-label="진행 상태 선택" onchange="changeFeedbackStatus(${fb.id}, this.value)">
-              ${optionsList.map(opt => `<option value="${escapeHtml(opt)}" ${opt === currentStatus ? "selected" : ""}>${escapeHtml(opt)}</option>`).join("")}
-            </select>`
-          : `<span class="badge ${getStatusBadgeClass(currentStatus)}">${escapeHtml(currentStatus)}</span>`;
+          ? `<select class="${getStatusSelectClass(fb.status)}" aria-label="피드백 진행 상태 선택" onchange='changeFeedbackStatus(${JSON.stringify(fb.id)}, this.value)'>
+               ${statusOptions.map(opt => `<option value="${escapeHtml(opt)}" ${fb.status === opt ? "selected" : ""}>${escapeHtml(opt)}</option>`).join("")}
+             </select>`
+          : `<span class="badge">${escapeHtml(fb.status)}</span>`;
 
         return `
-          <div class="fb-item">
-            <div class="vote-box ${voted ? "voted" : ""}" onclick="toggleVote(${fb.id}, ${JSON.stringify(votes).replace(/"/g, "&quot;")})">
-              <div style="font-size:0.8rem;">▲</div>
-              <div style="font-weight:800; font-size:1rem;">${votes.length}</div>
-            </div>
-            <div style="flex:1;">
-              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+          <div class="feedback-item">
+            <div class="feedback-meta">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="badge">${escapeHtml(fb.category)}</span>
                 ${statusControlHtml}
-                <strong>${escapeHtml(fb.title)}</strong>
-                <span class="muted" style="font-size:0.8rem;">· ${escapeHtml(fb.author_nickname)}</span>
+                <span>작성자: <strong>${escapeHtml(fb.author_nickname)}</strong></span>
+                <span>· ${escapeHtml(formatDateTime(fb.created_at))}</span>
               </div>
-              <p class="muted" style="white-space:pre-wrap;">${escapeHtml(fb.content)}</p>
-              ${fb.admin_reply ? `<div class="admin-reply"><strong>개발자 답변:</strong> ${escapeHtml(fb.admin_reply)}</div>` : ""}
-              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button class="btn-secondary btn-sm" onclick='toggleVote(${JSON.stringify(fb.id)})'>
+                  ${voted ? "▲ 추천함" : "△ 추천"} (${votes.length})
+                </button>
                 ${isAdmin ? `
-                  <button class="btn-secondary btn-sm" onclick="openReplyModalByIndex(${idx})">${fb.admin_reply ? "답변 수정" : "답변 작성"}</button>
+                  <button class="btn-secondary btn-sm" onclick='openReplyModal(${JSON.stringify(fb.id)})'>
+                    답변 작성/수정
+                  </button>
                 ` : ""}
                 ${canDelete ? `
-                  <button class="btn-danger btn-sm" onclick="deleteFeedbackByIndex(${idx})">삭제</button>
+                  <button class="btn-danger btn-sm" onclick='deleteFeedback(${JSON.stringify(fb.id)})'>
+                    삭제
+                  </button>
                 ` : ""}
               </div>
             </div>
+            <strong style="font-size:1rem;">${escapeHtml(fb.title)}</strong>
+            <p class="muted" style="margin-top:6px; white-space:pre-line;">${escapeHtml(fb.content)}</p>
+            ${fb.admin_reply ? `
+              <div class="reply-box">
+                <strong>관리자 답변</strong>
+                <p style="margin-top:4px; white-space:pre-line;">${escapeHtml(fb.admin_reply)}</p>
+              </div>
+            ` : ""}
           </div>
         `;
       }).join("");
     }
 
-    async function toggleVote(id, votes) {
+    async function toggleVote(feedbackId) {
       if (!currentUser) return;
-      const set = new Set(votes || []);
-      if (set.has(currentUser.id)) set.delete(currentUser.id);
-      else set.add(currentUser.id);
-      await sb.from("feedbacks").update({ votes: Array.from(set) }).eq("id", id);
+      const fb = feedbacksCache.find(item => String(item.id) === String(feedbackId));
+      if (!fb) return;
+
+      const votes = Array.isArray(fb.votes) ? [...fb.votes] : [];
+      const idx = votes.indexOf(currentUser.id);
+      if (idx >= 0) votes.splice(idx, 1);
+      else votes.push(currentUser.id);
+
+      const { error } = await sb.from("feedbacks").update({ votes }).eq("id", fb.id);
+      if (error) {
+        alert("투표 실패: " + error.message);
+        return;
+      }
       loadFeedbacks();
+    }
+
+    async function deleteFeedback(feedbackId) {
+      if (!currentUser) return;
+      if (!confirm("이 피드백을 삭제하시겠습니까?")) return;
+
+      const { error } = await sb.from("feedbacks").delete().eq("id", feedbackId);
+      if (error) {
+        alert("피드백 삭제 실패: " + error.message);
+        return;
+      }
+      showToast("피드백이 삭제되었습니다.");
+      loadFeedbacks();
+    }
+
+    async function changeFeedbackStatus(feedbackId, nextStatus) {
+      if (!currentProfile?.is_admin) return;
+      const { error } = await sb.from("feedbacks").update({ status: nextStatus }).eq("id", feedbackId);
+      if (error) {
+        alert("상태 변경 실패: " + error.message);
+        loadFeedbacks();
+        return;
+      }
+      showToast(`상태가 "${nextStatus}"(으)로 변경되었습니다.`);
+      loadFeedbacks();
+    }
+
+    function openReplyModal(feedbackId) {
+      if (!currentProfile?.is_admin) return;
+      const fb = feedbacksCache.find(item => String(item.id) === String(feedbackId));
+      if (!fb) return;
+      document.getElementById("replyFeedbackId").value = fb.id;
+      document.getElementById("replyTextarea").value = fb.admin_reply || "";
+      document.getElementById("replyModal").classList.add("open");
+      document.getElementById("replyTextarea").focus();
+    }
+
+    function closeReplyModal() {
+      document.getElementById("replyModal").classList.remove("open");
+    }
+
+    async function handleReplySubmit(e) {
+      e.preventDefault();
+      if (!currentProfile?.is_admin) return;
+
+      const feedbackId = document.getElementById("replyFeedbackId").value;
+      const replyText = document.getElementById("replyTextarea").value.trim();
+      const btn = document.getElementById("replySubmitBtn");
+      btn.disabled = true;
+
+      try {
+        const { error } = await sb
+          .from("feedbacks")
+          .update({ admin_reply: replyText || null })
+          .eq("id", feedbackId);
+        if (error) throw error;
+        closeReplyModal();
+        showToast("답변이 저장되었습니다.");
+        loadFeedbacks();
+      } catch (err) {
+        alert("답변 저장 실패: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function loadAdminUsers() {
       const tbody = document.getElementById("adminUsersBody");
-      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: true });
-      if (!data) return;
-      tbody.innerHTML = data.map(u => `
+      const { data, error } = await sb.from("profiles").select("*").order("created_at", { ascending: true });
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">회원 조회 오류: ${escapeHtml(error.message)}</td></tr>`;
+        return;
+      }
+
+      adminUsersCache = data || [];
+      tbody.innerHTML = adminUsersCache.map(u => `
         <tr>
-          <td>${escapeHtml(u.nickname)} ${u.is_admin ? `<span class="badge admin">관리자</span>` : ""}</td>
+          <td><strong>${escapeHtml(u.nickname)}</strong></td>
           <td>${escapeHtml(u.email)}</td>
-          <td><span class="badge ${u.status}">${u.status}</span></td>
-          <td>${new Date(u.created_at).toLocaleDateString()}</td>
-          <td>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn-primary btn-sm" onclick="setUserStatus('${u.id}', 'approved')">승인</button>
-              <button class="btn-secondary btn-sm" onclick="setUserStatus('${u.id}', 'pending')">대기</button>
-              <button class="btn-danger btn-sm" onclick="setUserStatus('${u.id}', 'rejected')">거절</button>
-            </div>
-          </td>
-          <td>
-            ${u.is_admin
-              ? `<button class="btn-secondary btn-sm" onclick="setUserAdminRole('${u.id}', false, '${escapeHtml(u.email)}')">관리자 해제</button>`
-              : `<button class="btn-primary btn-sm" onclick="setUserAdminRole('${u.id}', true, '${escapeHtml(u.email)}')">관리자 부여</button>`
-            }
+          <td><span class="badge ${escapeHtml(u.status)}">${escapeHtml(u.status)}</span></td>
+          <td>${u.is_admin ? '<span class="badge admin">관리자</span>' : '<span class="badge">일반회원</span>'}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-primary btn-sm" onclick='setUserStatus(${JSON.stringify(u.id)}, "approved")'>승인</button>
+            <button class="btn-secondary btn-sm" onclick='setUserStatus(${JSON.stringify(u.id)}, "pending")'>대기</button>
+            <button class="btn-danger btn-sm" onclick='setUserStatus(${JSON.stringify(u.id)}, "rejected")'>거절</button>
+            <button class="btn-secondary btn-sm" onclick='openAdminNickModal(${JSON.stringify(u.id)})'>닉네임 변경</button>
+            <button class="btn-secondary btn-sm" onclick='toggleAdminRole(${JSON.stringify(u.id)}, ${!!u.is_admin})'>
+              ${u.is_admin ? "관리자 해제" : "관리자 지정"}
+            </button>
           </td>
         </tr>
       `).join("");
@@ -1316,36 +1293,30 @@
 
     async function setUserStatus(userId, status) {
       const { error } = await sb.from("profiles").update({ status }).eq("id", userId);
-      if (error) { alert("변경 실패: " + error.message); return; }
-      showToast("회원 승인 상태가 변경되었습니다.");
+      if (error) {
+        alert("상태 변경 실패: " + error.message);
+        return;
+      }
+      showToast(`회원 상태가 ${status}(으)로 변경되었습니다.`);
       loadAdminUsers();
     }
 
-    async function setUserAdminRole(userId, makeAdmin, emailText) {
-      const actionLabel = makeAdmin ? "관리자 권한 부여" : "관리자 권한 해제";
-      const ok = confirm(`${emailText} 계정에 ${actionLabel}를 적용하시겠습니까?`);
-      if (!ok) return;
-
-      const updatePayload = makeAdmin ? { is_admin: true, status: "approved" } : { is_admin: false };
-      const { error } = await sb.from("profiles").update(updatePayload).eq("id", userId);
-      if (error) { alert("권한 변경 실패: " + error.message); return; }
-
-      showToast(`${emailText} 계정의 ${actionLabel}가 완료되었습니다.`);
-      if (currentUser && currentUser.id === userId) {
-        await refreshSession(currentUser);
-      } else {
-        loadAdminUsers();
+    async function toggleAdminRole(userId, currentlyAdmin) {
+      if (currentlyAdmin && userId === currentUser?.id) {
+        if (!confirm("본인 계정의 관리자 권한을 해제하시겠습니까?")) return;
       }
+      const { error } = await sb.from("profiles").update({ is_admin: !currentlyAdmin }).eq("id", userId);
+      if (error) {
+        alert("관리자 권한 변경 실패: " + error.message);
+        return;
+      }
+      showToast(!currentlyAdmin ? "관리자 권한이 부여되었습니다." : "관리자 권한이 해제되었습니다.");
+      await refreshSession();
     }
 
-    function copyText(text) {
-      navigator.clipboard.writeText(text);
-      showToast("SHA-256 해시가 복사되었습니다.");
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
-    }
+    sb.auth.onAuthStateChange(() => {
+      refreshSession();
+    });
 
     refreshSession();
   </script>
