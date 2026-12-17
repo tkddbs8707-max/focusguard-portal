@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FocusGuard · 공식 배포 및 피드백 포털</title>
+  <title>FocusGuard · 공식 배포 및 피드백 포털 · 개발자 YoonHae</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -96,13 +96,22 @@
       padding: 36px 28px;
       margin-bottom: 22px;
     }
+    .hero-meta-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
     .hero-pill {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 12px; border-radius: 999px;
       background: rgba(74, 222, 190, 0.12);
       border: 1px solid rgba(74, 222, 190, 0.35);
       color: var(--accent); font-size: 0.82rem; font-weight: 700;
-      margin-bottom: 14px;
+    }
+    .dev-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: #cbd5e1; font-size: 0.8rem; font-weight: 600;
     }
     .hero-title {
       font-size: clamp(1.6rem, 3.2vw, 2.25rem);
@@ -317,6 +326,19 @@
       border-bottom-width: 3px; border-radius: 6px; padding: 3px 8px;
       font-family: Consolas, monospace; font-size: 0.78rem; color: var(--accent); margin-bottom: 6px;
     }
+    footer.site-footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer.site-footer strong { color: #cbd5e1; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -332,7 +354,7 @@
         </div>
         <div>
           <h1>FOCUSGUARD</h1>
-          <p>승인 회원 전용 배포 · 업데이트 피드백 포털</p>
+          <p>승인 회원 전용 배포 · 업데이트 피드백 포털 · 개발자 YoonHae</p>
         </div>
       </div>
 
@@ -354,7 +376,10 @@
     <!-- 비로그인 안내 (메이플 유저 타겟 랜딩) -->
     <section id="guestCard">
       <div class="hero-card">
-        <div class="hero-pill">🍁 메이플스토리 재획·일퀘 필수 유틸리티</div>
+        <div class="hero-meta-row">
+          <div class="hero-pill">🍁 메이플스토리 재획·일퀘 필수 유틸리티</div>
+          <div class="dev-tag">개발자 YoonHae</div>
+        </div>
         <h2 class="hero-title">
           재획·사냥 끊김 없이,<br />
           <span>유튜브·디코·공략</span>을 편하게 보세요
@@ -369,7 +394,7 @@
           <button class="btn-secondary btn-lg" onclick="openAuthModal('login')">기존 회원 로그인</button>
         </div>
         <p class="hero-subnote">
-          가입 신청 후 <strong>관리자 승인</strong>이 완료되면 최신 버전 다운로드, 그림 설명서, 피드백 투표를 이용할 수 있습니다.
+          개발자 <strong>YoonHae</strong>가 직접 배포·관리하며, 가입 신청 후 <strong>관리자 승인</strong>이 완료되면 다운로드와 피드백 투표를 이용할 수 있습니다.
         </p>
       </div>
 
@@ -473,7 +498,7 @@
           <div class="flow-step">
             <div class="flow-num">STEP 02</div>
             <strong>관리자 승인</strong>
-            <span>승인 완료 후 전용 메뉴 활성화</span>
+            <span>개발자 YoonHae 승인 후 전용 메뉴 오픈</span>
           </div>
           <div class="flow-step">
             <div class="flow-num">STEP 03</div>
@@ -496,7 +521,7 @@
     <section class="card hidden" id="pendingCard">
       <h2 id="pendingTitle">관리자 승인 대기 중입니다</h2>
       <p class="muted" id="pendingDesc">
-        회원가입이 완료되었습니다. 관리자가 계정을 승인하면 최신 버전 다운로드와 피드백 작성이 활성화됩니다.
+        회원가입이 완료되었습니다. 개발자 YoonHae가 계정을 승인하면 최신 버전 다운로드와 피드백 작성이 활성화됩니다.
       </p>
     </section>
 
@@ -505,7 +530,7 @@
       <div class="card">
         <h2>최신 버전 다운로드</h2>
         <p class="muted" style="margin-bottom: 16px;">
-          관리자가 승인한 계정만 파일을 내려받을 수 있습니다. 다운로드 후 SHA-256 해시를 확인해 주세요.
+          승인된 회원만 파일을 내려받을 수 있습니다. 다운로드 후 SHA-256 해시를 확인해 주세요.
         </p>
         <div id="releasesList"><p class="muted">배포 목록을 불러오는 중...</p></div>
       </div>
@@ -570,7 +595,7 @@
       <div class="card">
         <h2>FocusGuard 초보자용 그림 사용설명서</h2>
         <p class="muted" style="margin-bottom: 18px;">
-          FocusGuard를 처음 사용하는 분도 화면을 보며 바로 따라 할 수 있도록 핵심 버튼과 작동 방식을 그림으로 정리했습니다.
+          개발자 YoonHae가 정리한 화면별 버튼과 작동 방식입니다. 처음 사용하는 분도 그림을 보며 바로 따라 할 수 있습니다.
         </p>
 
         <div class="guide-step">
@@ -705,6 +730,11 @@
         </div>
       </div>
     </section>
+
+    <footer class="site-footer">
+      <div><strong>FOCUSGUARD</strong> · 공식 배포 및 피드백 포털</div>
+      <div>개발자 <strong>YoonHae</strong></div>
+    </footer>
   </div>
 
   <!-- 로그인 / 회원가입 모달 -->
@@ -790,7 +820,7 @@
   <div class="modal-backdrop" id="replyModal">
     <div class="modal">
       <div class="modal-head">
-        <h2 style="margin:0;">공식 답변 작성 / 수정</h2>
+        <h2 style="margin:0;">공식 답변 작성 / 수정 (개발자 YoonHae)</h2>
         <button class="btn-secondary btn-sm" onclick="closeReplyModal()">닫기</button>
       </div>
       <form onsubmit="handleReplySubmit(event)">
@@ -1083,7 +1113,7 @@
         : currentProfile.status === "rejected"
           ? "승인 거절"
           : "승인 대기";
-      const adminText = currentProfile.is_admin ? " · 관리자" : "";
+      const adminText = currentProfile.is_admin ? " · 관리자(YoonHae)" : "";
       badge.className = `badge ${currentProfile.status} ${currentProfile.is_admin ? "admin" : ""}`;
       badge.textContent = `${currentProfile.nickname} · ${statusText}${adminText}`;
     }
@@ -1127,8 +1157,8 @@
           currentProfile.status === "rejected" ? "가입 신청이 거절되었습니다" : "관리자 승인 대기 중입니다";
         document.getElementById("pendingDesc").textContent =
           currentProfile.status === "rejected"
-            ? "현재 계정은 다운로드가 제한되어 있습니다. 관리자(tkddbs8707@naver.com)에게 문의해 주세요."
-            : "회원가입이 완료되었습니다. 관리자가 승인하면 최신 버전 다운로드와 피드백 작성이 열립니다. (업데이트 피드백·사용설명서 탭은 바로 확인 가능)";
+            ? "현재 계정은 다운로드가 제한되어 있습니다. 개발자 YoonHae(tkddbs8707@naver.com)에게 문의해 주세요."
+            : "회원가입이 완료되었습니다. 개발자 YoonHae가 승인하면 최신 버전 다운로드와 피드백 작성이 열립니다. (업데이트 피드백·사용설명서 탭은 바로 확인 가능)";
         document.getElementById("downloadTab").classList.add("hidden");
       } else {
         pendingCard.classList.add("hidden");
@@ -1436,7 +1466,7 @@
             <p class="muted" style="margin-top:6px; white-space:pre-line;">${escapeHtml(fb.content)}</p>
             ${fb.admin_reply ? `
               <div class="reply-box">
-                <strong>관리자 답변</strong>
+                <strong>개발자 YoonHae 답변</strong>
                 <p style="margin-top:4px; white-space:pre-line;">${escapeHtml(fb.admin_reply)}</p>
               </div>
             ` : ""}
