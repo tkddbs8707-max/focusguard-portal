@@ -61,6 +61,7 @@
     .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.4); }
     .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.25); }
     .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+    .btn-lg { padding: 13px 22px; font-size: 0.98rem; }
 
     .tabs {
       display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; align-items: center;
@@ -82,6 +83,64 @@
     .card h3 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
     .muted { color: var(--muted); font-size: 0.9rem; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+
+    /* 비로그인 랜딩 전용 스타일 */
+    .hero-card {
+      background: radial-gradient(circle at top right, rgba(74, 222, 190, 0.14), transparent 45%), var(--card);
+      border: 1px solid rgba(74, 222, 190, 0.35);
+      border-radius: 16px;
+      padding: 36px 28px;
+      margin-bottom: 22px;
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(74, 222, 190, 0.12);
+      border: 1px solid rgba(74, 222, 190, 0.35);
+      color: var(--accent); font-size: 0.8rem; font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      line-height: 1.28;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #f8fafc;
+    }
+    .hero-title span { color: var(--accent); }
+    .hero-desc {
+      color: #cbd5e1;
+      font-size: 1rem;
+      max-width: 720px;
+      margin-bottom: 22px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .feature-box {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .feature-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: rgba(74, 222, 190, 0.12);
+      color: var(--accent);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 1rem;
+      margin-bottom: 10px;
+      border: 1px solid rgba(74, 222, 190, 0.25);
+    }
+    .feature-box h3 { font-size: 0.98rem; color: #f8fafc; margin-bottom: 6px; }
+    .scenario-chip {
+      display: inline-block;
+      background: #0d1524;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
 
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     input, select, textarea {
@@ -217,14 +276,106 @@
       <button class="tab-btn hidden" id="tabAdminBtn" onclick="switchTab('admin')">관리자 패널</button>
     </div>
 
-    <!-- 비로그인 안내 -->
-    <section class="card" id="guestCard">
-      <h2>회원 전용 포털 안내</h2>
-      <p class="muted" style="margin-bottom: 14px;">
-        FocusGuard 배포 파일 다운로드는 <strong>회원가입 후 관리자 승인을 받은 회원</strong>에게만 제공됩니다.
-        로그인 후 업데이트 피드백을 남기고 투표할 수 있습니다.
-      </p>
-      <button class="btn-primary" onclick="openAuthModal('login')">로그인 또는 회원가입 신청</button>
+    <!-- 비로그인 안내 (메이플 유저 타겟 랜딩) -->
+    <section id="guestCard">
+      <div class="hero-card">
+        <div class="hero-pill">🍁 메이플스토리 멀티태스킹 필수 유틸</div>
+        <h2 class="hero-title">
+          사냥·재획 끊김 없이,<br />
+          <span>유튜브·디코·웹검색</span>을 한 번에
+        </h2>
+        <p class="hero-desc">
+          FocusGuard는 <strong>메이플 창에 키보드 포커스를 고정</strong>해 두면서도,
+          다른 창을 마우스로 클릭해 조작할 수 있게 돕는 Windows 전용 유틸리티입니다.
+          영상 넘기거나 공략 볼 때마다 키 입력이 풀리던 불편함을 한 번에 해결하세요.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary btn-lg" onclick="openAuthModal('signup')">무료 회원가입 신청하기</button>
+          <button class="btn-secondary btn-lg" onclick="openAuthModal('login')">기존 회원 로그인</button>
+        </div>
+        <p class="muted" style="margin-top: 12px; font-size: 0.82rem;">
+          ※ 배포 파일 다운로드 및 피드백 게시판은 <strong>회원가입 후 관리자 승인 완료 시</strong> 즉시 열립니다.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>왜 메이플 유저들이 FocusGuard를 찾을까요?</h2>
+        <div class="grid-3">
+          <div class="feature-box">
+            <div class="feature-icon">1</div>
+            <h3>사냥 중 포커스 뺏김 방지</h3>
+            <p class="muted">
+              보조 창이나 유튜브를 클릭해도 <strong>키보드 입력은 메이플 창에 유지</strong>되어
+              스킬·이동이 끊기지 않는 클릭 전달형 구조입니다.
+            </p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon">2</div>
+            <h3>예외 창만 쏙 골라 입력</h3>
+            <p class="muted">
+              디스코드, 카카오톡, 검색창처럼 <strong>직접 타자를 쳐야 하는 창만 체크(☑)</strong>해
+              클릭 시 자연스럽게 포커스가 넘어가도록 설정할 수 있습니다.
+            </p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon">3</div>
+            <h3>전역 단축키로 즉시 제어</h3>
+            <p class="muted">
+              사냥 중 화면을 내리지 않아도 <strong>Ctrl + Alt + F8 ~ F12</strong>로
+              포커스 시작, 일시정지, 항상 위 전환, 창 숨김을 빠르게 제어합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>한눈에 보는 작동 방식</h2>
+        <p class="muted" style="margin-bottom: 12px;">
+          원하는 창만 클릭해서 조작하면서도, 메이플의 키보드 입력 흐름은 그대로 지켜줍니다.
+        </p>
+        <div class="guide-svg-wrap">
+          <svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="18" width="235" height="138" rx="12" fill="#132a2e" stroke="#4adebe" stroke-width="2"/>
+            <text x="32" y="48" fill="#4adebe" font-size="14" font-weight="bold">대상 창 (메이플스토리)</text>
+            <text x="32" y="76" fill="#f8fafc" font-size="12">• 키보드 포커스 계속 고정</text>
+            <text x="32" y="99" fill="#cbd5e1" font-size="12">• 사냥 / 이동 / 스킬 유지</text>
+            <text x="32" y="128" fill="#4adebe" font-size="11">행 클릭으로 대상 창 지정</text>
+
+            <path d="M256 86 L300 86" stroke="#4adebe" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <polygon points="298,80 310,86 298,92" fill="#4adebe"/>
+
+            <rect x="314" y="28" width="136" height="118" rx="12" fill="#1e293b" stroke="#4adebe" stroke-width="1.5"/>
+            <text x="336" y="64" fill="#4adebe" font-size="13" font-weight="bold">FocusGuard</text>
+            <text x="330" y="90" fill="#cbd5e1" font-size="11">클릭 전달 · 포커스</text>
+            <text x="342" y="108" fill="#cbd5e1" font-size="11">예외 창 자동 관리</text>
+
+            <path d="M456 62 L500 50" stroke="#64748b" stroke-width="2"/>
+            <path d="M456 112 L500 124" stroke="#4adebe" stroke-width="2"/>
+
+            <rect x="506" y="18" width="240" height="62" rx="10" fill="#162238" stroke="#475569"/>
+            <text x="524" y="42" fill="#e2e8f0" font-size="12" font-weight="bold">☐ 일반 보조 창 (유튜브 / 공략)</text>
+            <text x="524" y="62" fill="#94a3b8" font-size="11">클릭 OK · 포커스는 메이플에 유지</text>
+
+            <rect x="506" y="94" width="240" height="62" rx="10" fill="#16293d" stroke="#4adebe" stroke-width="1.5"/>
+            <text x="524" y="118" fill="#4adebe" font-size="12" font-weight="bold">☑ 예외 지정 창 (디코 / 카톡)</text>
+            <text x="524" y="138" fill="#cbd5e1" font-size="11">클릭 시 채팅 입력 가능하도록 이동</text>
+          </svg>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 16px;">
+          <span class="scenario-chip">✓ 재획하면서 유튜브/넷플릭스 볼 때</span>
+          <span class="scenario-chip">✓ 일퀘 중 공략·메소 계산기 확인할 때</span>
+          <span class="scenario-chip">✓ 보스·길드 디코 채팅 잠깐 칠 때</span>
+        </div>
+
+        <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <strong style="color:#f8fafc;">지금 바로 FocusGuard를 사용해 보세요</strong>
+            <p class="muted" style="font-size:0.85rem;">가입 후 승인되면 최신 버전 다운로드, 그림 사용설명서, 피드백 투표를 이용할 수 있습니다.</p>
+          </div>
+          <button class="btn-primary" onclick="openAuthModal('signup')">로그인 또는 회원가입 신청</button>
+        </div>
+      </div>
     </section>
 
     <!-- 승인 대기 / 거절 안내 -->
@@ -694,13 +845,8 @@
           throw new Error("프로필 행이 수정되지 않았습니다. Supabase profiles 업데이트 정책을 확인해 주세요.");
         }
 
-        try {
-          await sb.auth.updateUser({ data: { nickname: newNickname } });
-        } catch {}
-
-        try {
-          await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", currentUser.id);
-        } catch {}
+        await sb.auth.updateUser({ data: { nickname: newNickname } }).catch(() => {});
+        await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", currentUser.id).catch(() => {});
 
         currentProfile = { ...currentProfile, nickname: updatedRow.nickname };
         closeNicknameModal();
@@ -762,9 +908,7 @@
           throw new Error("닉네임이 수정되지 않았습니다. 관리자 권한 정책을 확인해 주세요.");
         }
 
-        try {
-          await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", userId);
-        } catch {}
+        await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", userId).catch(() => {});
 
         if (currentUser && currentUser.id === userId) {
           currentProfile = { ...currentProfile, nickname: updatedRow.nickname };
@@ -1014,9 +1158,7 @@
 
       try {
         if (filePath) {
-          try {
-            await sb.storage.from("releases").remove([filePath]);
-          } catch {}
+          await sb.storage.from("releases").remove([filePath]).catch(() => {});
         }
         const { error } = await sb.from("releases").delete().eq("id", releaseId);
         if (error) throw error;
