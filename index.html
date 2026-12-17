@@ -23,7 +23,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.6;
+      line-height: 1.65;
       min-height: 100vh;
     }
     .container { max-width: 1060px; margin: 0 auto; padding: 28px 20px 64px; }
@@ -79,15 +79,18 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 24px; margin-bottom: 22px;
     }
-    .card h2 { font-size: 1.15rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card h2 { font-size: 1.18rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
     .card h3 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
     .muted { color: var(--muted); font-size: 0.9rem; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 
-    /* 비로그인 랜딩 전용 스타일 */
+    /* 비로그인 랜딩 스타일 */
     .hero-card {
-      background: radial-gradient(circle at top right, rgba(74, 222, 190, 0.14), transparent 45%), var(--card);
+      background:
+        radial-gradient(circle at 88% 15%, rgba(74, 222, 190, 0.16), transparent 42%),
+        radial-gradient(circle at 12% 85%, rgba(96, 165, 250, 0.08), transparent 45%),
+        var(--card);
       border: 1px solid rgba(74, 222, 190, 0.35);
       border-radius: 16px;
       padding: 36px 28px;
@@ -98,48 +101,120 @@
       padding: 5px 12px; border-radius: 999px;
       background: rgba(74, 222, 190, 0.12);
       border: 1px solid rgba(74, 222, 190, 0.35);
-      color: var(--accent); font-size: 0.8rem; font-weight: 700;
+      color: var(--accent); font-size: 0.82rem; font-weight: 700;
       margin-bottom: 14px;
     }
     .hero-title {
-      font-size: clamp(1.55rem, 3vw, 2.2rem);
-      line-height: 1.28;
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+      line-height: 1.26;
       font-weight: 800;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       color: #f8fafc;
+      letter-spacing: -0.01em;
     }
     .hero-title span { color: var(--accent); }
     .hero-desc {
       color: #cbd5e1;
       font-size: 1rem;
-      max-width: 720px;
-      margin-bottom: 22px;
+      max-width: 700px;
+      margin-bottom: 24px;
     }
     .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .hero-subnote {
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .hero-subnote strong { color: #e2e8f0; }
+
     .feature-box {
       background: var(--card2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
+      padding: 20px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .feature-box:hover {
+      border-color: rgba(74, 222, 190, 0.45);
+      transform: translateY(-2px);
+    }
+    .feature-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
     }
     .feature-icon {
-      width: 34px; height: 34px; border-radius: 8px;
-      background: rgba(74, 222, 190, 0.12);
+      width: 34px; height: 34px; border-radius: 9px;
+      background: rgba(74, 222, 190, 0.14);
       color: var(--accent);
       display: grid; place-items: center;
-      font-weight: 800; font-size: 1rem;
-      margin-bottom: 10px;
-      border: 1px solid rgba(74, 222, 190, 0.25);
+      font-weight: 800; font-size: 0.95rem;
+      border: 1px solid rgba(74, 222, 190, 0.28);
     }
-    .feature-box h3 { font-size: 0.98rem; color: #f8fafc; margin-bottom: 6px; }
-    .scenario-chip {
-      display: inline-block;
+    .feature-tag {
+      font-size: 0.74rem;
+      color: var(--accent);
+      background: rgba(74, 222, 190, 0.08);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .feature-box h3 { font-size: 1rem; color: #f8fafc; margin-bottom: 6px; }
+    .feature-box p { color: #9fb0c7; font-size: 0.88rem; }
+
+    .scenario-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .scenario-item {
       background: #0d1524;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.86rem;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
       color: #e2e8f0;
+    }
+    .scenario-item strong {
+      display: block;
+      color: var(--accent);
+      font-size: 0.8rem;
+      margin-bottom: 2px;
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .flow-step {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .flow-num {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .flow-step strong { display: block; color: #f8fafc; font-size: 0.94rem; margin-bottom: 4px; }
+    .flow-step span { display: block; color: var(--muted); font-size: 0.84rem; }
+
+    .cta-banner {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 12px;
+      background: rgba(74, 222, 190, 0.07);
+      border: 1px solid rgba(74, 222, 190, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
     }
 
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
@@ -279,60 +354,72 @@
     <!-- 비로그인 안내 (메이플 유저 타겟 랜딩) -->
     <section id="guestCard">
       <div class="hero-card">
-        <div class="hero-pill">🍁 메이플스토리 멀티태스킹 필수 유틸</div>
+        <div class="hero-pill">🍁 메이플스토리 재획·일퀘 필수 유틸리티</div>
         <h2 class="hero-title">
-          사냥·재획 끊김 없이,<br />
-          <span>유튜브·디코·웹검색</span>을 한 번에
+          재획·사냥 끊김 없이,<br />
+          <span>유튜브·디코·공략</span>을 편하게 보세요
         </h2>
         <p class="hero-desc">
-          FocusGuard는 <strong>메이플 창에 키보드 포커스를 고정</strong>해 두면서도,
-          다른 창을 마우스로 클릭해 조작할 수 있게 돕는 Windows 전용 유틸리티입니다.
-          영상 넘기거나 공략 볼 때마다 키 입력이 풀리던 불편함을 한 번에 해결하세요.
+          다른 창을 클릭할 때마다 메이플 키보드 입력이 풀려 답답하셨나요?<br />
+          <strong>FocusGuard</strong>는 메이플 창에 키보드 포커스를 고정해 두면서도,
+          필요한 창만 골라 클릭하고 채팅·검색할 수 있게 돕는 Windows 전용 프로그램입니다.
         </p>
         <div class="hero-actions">
-          <button class="btn-primary btn-lg" onclick="openAuthModal('signup')">무료 회원가입 신청하기</button>
+          <button class="btn-primary btn-lg" onclick="openAuthModal('signup')">지금 회원가입 신청하기</button>
           <button class="btn-secondary btn-lg" onclick="openAuthModal('login')">기존 회원 로그인</button>
         </div>
-        <p class="muted" style="margin-top: 12px; font-size: 0.82rem;">
-          ※ 배포 파일 다운로드 및 피드백 게시판은 <strong>회원가입 후 관리자 승인 완료 시</strong> 즉시 열립니다.
+        <p class="hero-subnote">
+          가입 신청 후 <strong>관리자 승인</strong>이 완료되면 최신 버전 다운로드, 그림 설명서, 피드백 투표를 이용할 수 있습니다.
         </p>
       </div>
 
       <div class="card">
-        <h2>왜 메이플 유저들이 FocusGuard를 찾을까요?</h2>
-        <div class="grid-3">
+        <h2>이런 불편함을 없애기 위해 만들었습니다</h2>
+        <p class="muted">클릭 한 번으로 포커스 고정과 예외 창을 직관적으로 제어할 수 있습니다.</p>
+
+        <div class="grid-3" style="margin-top: 16px;">
           <div class="feature-box">
-            <div class="feature-icon">1</div>
-            <h3>사냥 중 포커스 뺏김 방지</h3>
-            <p class="muted">
-              보조 창이나 유튜브를 클릭해도 <strong>키보드 입력은 메이플 창에 유지</strong>되어
-              스킬·이동이 끊기지 않는 클릭 전달형 구조입니다.
+            <div class="feature-top">
+              <div class="feature-icon">01</div>
+              <span class="feature-tag">포커스 고정</span>
+            </div>
+            <h3>클릭해도 키 입력 유지</h3>
+            <p>
+              보조 창을 눌러도 <strong>키보드 포커스는 대상 창에 유지</strong>됩니다.
+              사냥·이동·스킬 흐름이 끊기지 않도록 돕습니다.
             </p>
           </div>
+
           <div class="feature-box">
-            <div class="feature-icon">2</div>
-            <h3>예외 창만 쏙 골라 입력</h3>
-            <p class="muted">
-              디스코드, 카카오톡, 검색창처럼 <strong>직접 타자를 쳐야 하는 창만 체크(☑)</strong>해
-              클릭 시 자연스럽게 포커스가 넘어가도록 설정할 수 있습니다.
+            <div class="feature-top">
+              <div class="feature-icon">02</div>
+              <span class="feature-tag">예외 창 체크</span>
+            </div>
+            <h3>입력할 창만 체크(☑)</h3>
+            <p>
+              디스코드, 카카오톡, 검색창처럼 <strong>직접 타자를 칠 창만 체크</strong>해
+              클릭 시 자연스럽게 포커스를 넘길 수 있습니다.
             </p>
           </div>
+
           <div class="feature-box">
-            <div class="feature-icon">3</div>
-            <h3>전역 단축키로 즉시 제어</h3>
-            <p class="muted">
-              사냥 중 화면을 내리지 않아도 <strong>Ctrl + Alt + F8 ~ F12</strong>로
-              포커스 시작, 일시정지, 항상 위 전환, 창 숨김을 빠르게 제어합니다.
+            <div class="feature-top">
+              <div class="feature-icon">03</div>
+              <span class="feature-tag">전역 단축키</span>
+            </div>
+            <h3>단축키로 즉시 조작</h3>
+            <p>
+              <strong>Ctrl + Alt + F8 ~ F12</strong> 조합으로 포커스 시작·일시정지·창 제어를
+              빠르게 전환할 수 있습니다.
             </p>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>한눈에 보는 작동 방식</h2>
-        <p class="muted" style="margin-bottom: 12px;">
-          원하는 창만 클릭해서 조작하면서도, 메이플의 키보드 입력 흐름은 그대로 지켜줍니다.
-        </p>
+        <h2>실제 플레이할 때 이렇게 쓰면 좋습니다</h2>
+        <p class="muted">작동 방식을 그림으로 먼저 확인해 보세요.</p>
+
         <div class="guide-svg-wrap">
           <svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
             <rect x="14" y="18" width="235" height="138" rx="12" fill="#132a2e" stroke="#4adebe" stroke-width="2"/>
@@ -362,16 +449,43 @@
           </svg>
         </div>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 16px;">
-          <span class="scenario-chip">✓ 재획하면서 유튜브/넷플릭스 볼 때</span>
-          <span class="scenario-chip">✓ 일퀘 중 공략·메소 계산기 확인할 때</span>
-          <span class="scenario-chip">✓ 보스·길드 디코 채팅 잠깐 칠 때</span>
+        <div class="scenario-list">
+          <div class="scenario-item">
+            <strong>재획 · 사냥 중</strong>
+            영상 넘기거나 볼륨 조절할 때 키 입력 유지
+          </div>
+          <div class="scenario-item">
+            <strong>일퀘 · 육성 중</strong>
+            보스·사냥터 공략이나 계산기 창 확인
+          </div>
+          <div class="scenario-item">
+            <strong>소통 · 파티 중</strong>
+            예외 창으로 둔 디코·카톡만 골라 채팅 입력
+          </div>
         </div>
 
-        <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="flow-num">STEP 01</div>
+            <strong>회원가입 신청</strong>
+            <span>이메일과 닉네임으로 간단히 신청</span>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">STEP 02</div>
+            <strong>관리자 승인</strong>
+            <span>승인 완료 후 전용 메뉴 활성화</span>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">STEP 03</div>
+            <strong>다운로드 &amp; 피드백</strong>
+            <span>최신 버전 설치 후 의견 남기기</span>
+          </div>
+        </div>
+
+        <div class="cta-banner">
           <div>
-            <strong style="color:#f8fafc;">지금 바로 FocusGuard를 사용해 보세요</strong>
-            <p class="muted" style="font-size:0.85rem;">가입 후 승인되면 최신 버전 다운로드, 그림 사용설명서, 피드백 투표를 이용할 수 있습니다.</p>
+            <strong style="color:#f8fafc; font-size:1rem;">지금 바로 시작해 보세요</strong>
+            <p class="muted" style="font-size:0.86rem;">초보자용 그림 사용설명서와 업데이트 투표도 회원 전용으로 제공됩니다.</p>
           </div>
           <button class="btn-primary" onclick="openAuthModal('signup')">로그인 또는 회원가입 신청</button>
         </div>
