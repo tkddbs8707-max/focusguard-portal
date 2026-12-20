@@ -58,7 +58,7 @@
     .user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .badge {
-      display: inline-flex; align-items: center; gap: 4px;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
       padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
       background: var(--card2); color: var(--muted); border: 1px solid var(--border);
     }
@@ -66,10 +66,15 @@
     .badge.pending { color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }
     .badge.rejected { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); }
     .badge.admin { background: rgba(74, 222, 190, 0.14); color: var(--accent); }
+    .role-plain {
+      display: inline-block; white-space: nowrap;
+      font-size: 0.82rem; font-weight: 600; color: var(--muted);
+    }
 
     button {
       cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px;
       font-weight: 700; font-size: 0.9rem; transition: 0.15s; font-family: inherit;
+      white-space: nowrap;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: var(--accent-dark); }
@@ -163,7 +168,7 @@
 
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    th { color: var(--muted); font-weight: 600; }
+    th { color: var(--muted); font-weight: 600; white-space: nowrap; }
     tr.user-row { cursor: pointer; transition: 0.12s; }
     tr.user-row:hover { background: rgba(56, 189, 248, 0.06); }
     tr.user-row.selected-user { background: rgba(74, 222, 190, 0.11); outline: 1px solid rgba(74, 222, 190, 0.45); }
@@ -188,9 +193,7 @@
       padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
     }
 
-    /* =====================================================================
-       시각 중심 사용설명서 (FocusGuard v1.0.1 실제 UI 기반 목업 & 다이어그램)
-       ===================================================================== */
+    /* 시각 중심 사용설명서 */
     .guide-nav {
       display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
       background: #0d1523; border: 1px solid var(--border); padding: 10px; border-radius: 12px;
@@ -973,7 +976,7 @@
     </div>
   </div>
 
-  <!-- 관리자용 피드백 상태/답변 모달 (드롭다운 복원) -->
+  <!-- 관리자용 피드백 상태/답변 모달 -->
   <div id="feedbackStatusModal" class="modal-backdrop hidden" onclick="if(event.target === this) closeFeedbackStatusModal()">
     <div class="modal-card">
       <h3>피드백 상태 및 답변 관리</h3>
@@ -1528,6 +1531,7 @@
       container.innerHTML = data.map(fb => {
         const votes = fb.votes || [];
         const voted = votes.includes(currentUser.id);
+        const canDelete = currentUser && (fb.user_id === currentUser.id || currentProfile?.is_admin);
         return `
           <div class="fb-item">
             <div class="vote-box ${voted ? "voted" : ""}" onclick="toggleVote(${fb.id}, ${JSON.stringify(votes).replace(/"/g, "&quot;")})">
@@ -1540,6 +1544,7 @@
                 <span class="badge approved">${escapeHtml(fb.status)}</span>
                 <strong>${escapeHtml(fb.title)}</strong>
                 <span class="muted" style="font-size:0.8rem;">· ${escapeHtml(fb.author_nickname)}</span>
+                ${canDelete ? `<button class="btn-danger btn-sm" style="margin-left:auto;" onclick="deleteFeedback(${fb.id})">삭제</button>` : ""}
               </div>
               <p class="muted" style="white-space:pre-wrap;">${escapeHtml(fb.content)}</p>
               ${fb.admin_reply ? `<div class="admin-reply"><strong>개발자YoonHae 답변:</strong> ${escapeHtml(fb.admin_reply)}</div>` : ""}
@@ -1552,6 +1557,19 @@
           </div>
         `;
       }).join("");
+    }
+
+    async function deleteFeedback(feedbackId) {
+      if (!currentUser) return;
+      if (!confirm("이 피드백 글을 삭제하시겠습니까?")) return;
+      try {
+        const { error } = await sb.from("feedbacks").delete().eq("id", feedbackId);
+        if (error) throw error;
+        showToast("피드백이 삭제되었습니다.");
+        loadFeedbacks();
+      } catch (err) {
+        alert("피드백 삭제 실패: " + err.message);
+      }
     }
 
     function openFeedbackStatusModal(feedbackId) {
@@ -1631,7 +1649,7 @@
             <td><strong>${escapeHtml(u.nickname)}</strong></td>
             <td>${escapeHtml(u.email)}</td>
             <td><span class="badge ${u.status}">${u.status}</span></td>
-            <td>${u.is_admin ? `<span class="badge admin">관리자</span>` : `<span class="badge">일반회원</span>`}</td>
+            <td>${u.is_admin ? `<span class="badge admin">관리자</span>` : `<span class="role-plain">일반 회원</span>`}</td>
             <td><span class="badge ${totalDl > 0 ? "approved" : ""}">${totalDl}회</span></td>
             <td>${escapeHtml(formatDateOnly(u.created_at))}</td>
             <td style="display:flex; gap:6px; flex-wrap:wrap;" onclick="event.stopPropagation()">
