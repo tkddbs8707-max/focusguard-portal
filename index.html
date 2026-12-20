@@ -162,7 +162,7 @@
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { color: var(--muted); font-weight: 600; }
 
     /* =====================================================================
@@ -195,7 +195,6 @@
       border-color: rgba(56, 189, 248, 0.4);
     }
 
-    /* 실제 프로그램 UI 재현 프레임 */
     .fg-mock {
       background: #0c121f; border: 1.5px solid #2d3e59; border-radius: 14px;
       padding: 16px; margin-top: 14px; box-shadow: 0 12px 28px rgba(0,0,0,0.35);
@@ -205,12 +204,8 @@
       background: #151f31; border: 1px solid #24344d; border-radius: 10px;
       padding: 12px 14px; position: relative;
     }
-    .fg-mock-card.hl-mint {
-      border-color: var(--accent); box-shadow: 0 0 0 2px rgba(74, 222, 190, 0.18);
-    }
-    .fg-mock-card.hl-blue {
-      border-color: var(--blue); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-    }
+    .fg-mock-card.hl-mint { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(74, 222, 190, 0.18); }
+    .fg-mock-card.hl-blue { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2); }
 
     .fg-btn {
       display: inline-flex; align-items: center; justify-content: center;
@@ -221,12 +216,8 @@
     .fg-btn.blue { background: #0284c7; color: #ffffff; border-color: #0284c7; }
     .fg-btn.dim { opacity: 0.45; }
     .fg-btn.sm { padding: 4px 8px; font-size: 0.73rem; }
-    .fg-btn.ring {
-      box-shadow: 0 0 0 3px rgba(74, 222, 190, 0.45), 0 0 14px rgba(74, 222, 190, 0.35);
-    }
-    .fg-btn.ring-blue {
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.5), 0 0 14px rgba(56, 189, 248, 0.35);
-    }
+    .fg-btn.ring { box-shadow: 0 0 0 3px rgba(74, 222, 190, 0.45), 0 0 14px rgba(74, 222, 190, 0.35); }
+    .fg-btn.ring-blue { box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.5), 0 0 14px rgba(56, 189, 248, 0.35); }
 
     .callout-num {
       display: inline-flex; align-items: center; justify-content: center;
@@ -241,17 +232,9 @@
       background: #0b1220; border-radius: 6px; padding: 6px; margin-top: 8px;
       font-size: 0.8rem; display: grid; gap: 3px;
     }
-    .fg-row {
-      display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px;
-      color: #dbe6f5;
-    }
-    .fg-row.selected {
-      background: #1d4ed8; color: #ffffff; font-weight: 700;
-      box-shadow: inset 0 0 0 1px #60a5fa;
-    }
-    .fg-row.checked-ex {
-      background: rgba(245, 158, 11, 0.14); border: 1px dashed rgba(245, 158, 11, 0.6);
-    }
+    .fg-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px; color: #dbe6f5; }
+    .fg-row.selected { background: #1d4ed8; color: #ffffff; font-weight: 700; box-shadow: inset 0 0 0 1px #60a5fa; }
+    .fg-row.checked-ex { background: rgba(245, 158, 11, 0.14); border: 1px dashed rgba(245, 158, 11, 0.6); }
     .fg-chk {
       width: 14px; height: 14px; border-radius: 2px; background: #ffffff; color: #0c121f;
       display: inline-flex; align-items: center; justify-content: center;
@@ -259,46 +242,27 @@
     }
     .fg-chk.on { background: var(--amber); color: #0c121f; }
 
-    .legend-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px; margin-top: 14px;
-    }
-    .legend-item {
-      background: #0d1523; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start;
-    }
+    .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
+    .legend-item { background: #0d1523; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
     .legend-item strong { display: block; font-size: 0.88rem; color: var(--text); margin-bottom: 2px; }
     .legend-item span { font-size: 0.8rem; color: var(--muted); line-height: 1.45; display: block; }
 
-    .step-grid-3 {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px;
-    }
+    .step-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
     @media (max-width: 860px) { .step-grid-3 { grid-template-columns: 1fr; } }
 
-    .step-card {
-      background: #0d1523; border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; display: flex; flex-direction: column; gap: 10px;
-    }
+    .step-card { background: #0d1523; border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .step-head { display: flex; align-items: center; gap: 9px; }
     .step-head h3 { font-size: 0.96rem; color: #ffffff; }
     .step-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
     .step-desc b { color: var(--text); }
 
-    /* O / X 비교 카드 */
-    .ox-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;
-    }
+    .ox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
     @media (max-width: 760px) { .ox-grid { grid-template-columns: 1fr; } }
 
-    .ox-box {
-      border-radius: 12px; padding: 16px; background: #0b1220;
-      display: flex; flex-direction: column; gap: 12px;
-    }
+    .ox-box { border-radius: 12px; padding: 16px; background: #0b1220; display: flex; flex-direction: column; gap: 12px; }
     .ox-box.good { border: 1.5px solid rgba(74, 222, 190, 0.55); }
     .ox-box.bad { border: 1.5px solid rgba(248, 113, 113, 0.55); }
-    .ox-title {
-      display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.96rem;
-    }
+    .ox-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.96rem; }
     .ox-title.good { color: var(--accent); }
     .ox-title.bad { color: var(--danger); }
 
@@ -316,7 +280,6 @@
     }
     .warn-banner strong { color: var(--warn); }
 
-    /* 하단 푸터 */
     .site-footer {
       margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center;
@@ -366,7 +329,7 @@
       <div class="user-bar" id="userBar"></div>
     </header>
 
-    <!-- 1. 비로그인 화면 (메이플 유저 타겟 랜딩 + 로그인/가입) -->
+    <!-- 1. 비로그인 화면 -->
     <section id="authSection" class="auth-grid">
       <div class="card">
         <div class="hero-pill">MAPLE MULTITASKING UTILITY · 개발자YoonHae</div>
@@ -375,7 +338,6 @@
           FocusGuard는 메이플스토리 창에 키보드 조작을 고정한 채로 유튜브·디스코드·브라우저를 마우스로 편하게 조작할 수 있고, 설치기(야누스·파운틴)가 사라지면 음성으로 바로 알려주는 전용 유틸리티입니다.
         </p>
 
-        <!-- 3초 이해 미니 다이어그램 -->
         <div style="margin-top:16px; background:#0b1220; border:1px solid var(--border); border-radius:12px; padding:14px;">
           <svg viewBox="0 0 600 132" width="100%" style="display:block;">
             <rect x="8" y="14" width="176" height="104" rx="10" fill="#151f31" stroke="#4adebe" stroke-width="2"/>
@@ -538,9 +500,8 @@
         </div>
       </div>
 
-      <!-- 탭 C: 그림으로 보는 사용설명서 (최신 FocusGuard UI 그대로 반영) -->
+      <!-- 탭 C: 그림으로 보는 사용설명서 -->
       <div id="guideTab" class="hidden">
-        <!-- 섹션 필터 바 -->
         <div class="guide-nav">
           <button class="guide-pill active" data-gfilter="all" onclick="filterGuide('all')">전체 보기</button>
           <button class="guide-pill" data-gfilter="overview" onclick="filterGuide('overview')">1. 한눈에 보는 화면</button>
@@ -549,7 +510,6 @@
           <button class="guide-pill" data-gfilter="shortcut" onclick="filterGuide('shortcut')">4. 단축키 · 종료</button>
         </div>
 
-        <!-- 섹션 1: 실제 최신 UI 한눈에 보기 -->
         <div class="card guide-block" data-gsec="overview">
           <div class="guide-section-title">
             <span class="guide-tag">STEP 0 · 전체 구조</span>
@@ -558,7 +518,6 @@
           <p class="muted">프로그램을 실행하면 아래 4개 구역으로 나뉩니다. 번호(①~④)만 보고 위치를 먼저 익혀 두세요.</p>
 
           <div class="fg-mock">
-            <!-- 상단 헤더 목업 -->
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; padding:4px 2px;">
               <div>
                 <div style="font-size:1.15rem; font-weight:900; color:#4adebe; letter-spacing:0.04em;">FOCUSGUARD v1.0.1</div>
@@ -577,13 +536,11 @@
               </div>
             </div>
 
-            <!-- 상태 표시줄 목업 -->
             <div class="fg-mock-card" style="padding:8px 12px; margin-bottom:10px; display:flex; align-items:center; gap:8px;">
               <span style="width:8px; height:8px; background:#687487; display:inline-block;"></span>
               <span style="font-weight:700; color:#ccd8e8; font-size:0.82rem;">18개 창을 찾았습니다. 목록에서 대상을 선택하세요.</span>
             </div>
 
-            <!-- 열려 있는 창 목업 -->
             <div class="fg-mock-card hl-mint" style="margin-bottom:10px;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <div style="display:flex; align-items:center; gap:8px;">
@@ -610,7 +567,6 @@
               </div>
             </div>
 
-            <!-- 포커스 / 항상 위 2열 목업 -->
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
               <div class="fg-mock-card hl-mint">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
@@ -631,7 +587,6 @@
               </div>
             </div>
 
-            <!-- 야누스 파운틴 재설치 알람 목업 -->
             <div class="fg-mock-card hl-blue">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                 <div style="display:flex; align-items:center; gap:8px;">
@@ -662,7 +617,6 @@
               </div>
             </div>
 
-            <!-- 프로그램 하단 크레딧 목업 -->
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding:0 2px; font-size:0.74rem;">
               <span style="color:#4adebe; font-weight:700;">FocusGuard · 개발자YoonHae</span>
               <span style="color:#94a3b8; font-weight:700;">문의: 디스코드 yoonhae.</span>
@@ -689,7 +643,6 @@
           </div>
         </div>
 
-        <!-- 섹션 2: 클릭 포커스 유지 3단계 -->
         <div class="card guide-block" data-gsec="focus">
           <div class="guide-section-title">
             <span class="guide-tag">핵심 기능 1</span>
@@ -698,65 +651,38 @@
           <p class="muted">메이플스토리 사냥을 유지하면서 유튜브·디스코드·검색창을 함께 쓰는 방법입니다.</p>
 
           <div class="step-grid-3">
-            <!-- Step 1 -->
             <div class="step-card">
-              <div class="step-head">
-                <span class="callout-num">1</span>
-                <h3>대상 창 "글자 줄" 클릭</h3>
-              </div>
+              <div class="step-head"><span class="callout-num">1</span><h3>대상 창 "글자 줄" 클릭</h3></div>
               <div class="fg-mock" style="margin-top:0; padding:10px;">
                 <div class="fg-listbox" style="margin-top:0;">
                   <div class="fg-row"><span class="fg-chk"></span><span>YouTube - Chrome</span></div>
-                  <div class="fg-row selected">
-                    <span class="fg-chk"></span>
-                    <span>MapleStory · MapleStory</span>
-                  </div>
+                  <div class="fg-row selected"><span class="fg-chk"></span><span>MapleStory · MapleStory</span></div>
                 </div>
-                <div style="margin-top:8px; font-size:0.76rem; color:#4adebe; font-weight:700;">
-                  ▲ 체크박스 말고 글자 줄을 클릭해 파랗게 선택!
-                </div>
+                <div style="margin-top:8px; font-size:0.76rem; color:#4adebe; font-weight:700;">▲ 체크박스 말고 글자 줄을 클릭해 파랗게 선택!</div>
               </div>
               <p class="step-desc">키보드를 고정할 <b>MapleStory</b> 줄을 클릭합니다. 창이 안 보이면 우측 <b>새로고침</b>을 누르세요.</p>
             </div>
 
-            <!-- Step 2 -->
             <div class="step-card">
-              <div class="step-head">
-                <span class="callout-num amber">2</span>
-                <h3>채팅할 창만 체크 ☑ (선택)</h3>
-              </div>
+              <div class="step-head"><span class="callout-num amber">2</span><h3>채팅할 창만 체크 ☑ (선택)</h3></div>
               <div class="fg-mock" style="margin-top:0; padding:10px;">
                 <div class="fg-listbox" style="margin-top:0;">
-                  <div class="fg-row checked-ex">
-                    <span class="fg-chk on">✓</span>
-                    <span>Discord · Discord</span>
-                  </div>
-                  <div class="fg-row">
-                    <span class="fg-chk"></span>
-                    <span>YouTube - Chrome</span>
-                  </div>
+                  <div class="fg-row checked-ex"><span class="fg-chk on">✓</span><span>Discord · Discord</span></div>
+                  <div class="fg-row"><span class="fg-chk"></span><span>YouTube - Chrome</span></div>
                 </div>
-                <div style="margin-top:8px; font-size:0.76rem; color:#fbbf24; font-weight:700;">
-                  ☑ 체크 = 클릭 시 타자 입력 허용 (예외 창)
-                </div>
+                <div style="margin-top:8px; font-size:0.76rem; color:#fbbf24; font-weight:700;">☑ 체크 = 클릭 시 타자 입력 허용 (예외 창)</div>
               </div>
               <p class="step-desc"><b>체크 안 한 창</b>은 클릭해도 게임 키보드가 유지되고, <b>체크(☑)한 창</b>은 클릭했을 때 채팅을 칠 수 있습니다.</p>
             </div>
 
-            <!-- Step 3 -->
             <div class="step-card">
-              <div class="step-head">
-                <span class="callout-num">3</span>
-                <h3>포커스 시작 버튼 클릭</h3>
-              </div>
+              <div class="step-head"><span class="callout-num">3</span><h3>포커스 시작 버튼 클릭</h3></div>
               <div class="fg-mock" style="margin-top:0; padding:10px; display:flex; flex-direction:column; gap:8px;">
                 <div style="display:flex; gap:6px; align-items:center;">
                   <span class="fg-btn mint ring">클릭 유지 포커스 시작</span>
                   <span class="fg-btn dim">중지</span>
                 </div>
-                <div style="background:#151f31; border-radius:6px; padding:7px 9px; font-size:0.75rem; color:#4adebe; font-weight:700;">
-                  ● 키보드 포커스 유지 · 다른 창 클릭은 전달됩니다.
-                </div>
+                <div style="background:#151f31; border-radius:6px; padding:7px 9px; font-size:0.75rem; color:#4adebe; font-weight:700;">● 키보드 포커스 유지 · 다른 창 클릭은 전달됩니다.</div>
               </div>
               <p class="step-desc">상단 상태 줄이 <b>민트색</b>으로 바뀌면 완료! 게임 중엔 <kbd>Ctrl+Alt+F8</kbd>로 켜고 끕니다.</p>
             </div>
@@ -767,7 +693,6 @@
           </div>
         </div>
 
-        <!-- 섹션 3: 야누스·파운틴 재설치 알람 (드래그 범위 O/X 포함) -->
         <div class="card guide-block" data-gsec="buff">
           <div class="guide-section-title">
             <span class="guide-tag blue">핵심 기능 2 · NEW</span>
@@ -775,14 +700,9 @@
           </div>
           <p class="muted">설치기 버프 아이콘을 화면에서 직접 드래그해 학습시키면, 버프가 사라졌을 때 설정한 대기 시간 후 음성/비프음으로 알려줍니다.</p>
 
-          <!-- 3단계 UI 카드 -->
           <div class="step-grid-3">
-            <!-- 알람 Step 1 -->
             <div class="step-card">
-              <div class="step-head">
-                <span class="callout-num blue">1</span>
-                <h3>감시 영역 지정 (F7)</h3>
-              </div>
+              <div class="step-head"><span class="callout-num blue">1</span><h3>감시 영역 지정 (F7)</h3></div>
               <div class="fg-mock" style="margin-top:0; padding:10px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
                   <span style="font-size:0.74rem; color:#dce6f4;"><span class="fg-chk on" style="margin-right:4px;">✓</span>인식 미리보기 창</span>
@@ -801,12 +721,8 @@
               <p class="step-desc"><kbd class="blue">F7</kbd>을 눌러 <b>버프창 가로 띠</b>를 드래그하세요. <b>인식 미리보기 창</b>을 체크하면 잡힌 화면을 3배 확대로 바로 볼 수 있습니다.</p>
             </div>
 
-            <!-- 알람 Step 2 -->
             <div class="step-card">
-              <div class="step-head">
-                <span class="callout-num blue">2</span>
-                <h3>아이콘 드래그 학습 (F8 · F9)</h3>
-              </div>
+              <div class="step-head"><span class="callout-num blue">2</span><h3>아이콘 드래그 학습 (F8 · F9)</h3></div>
               <div class="fg-mock" style="margin-top:0; padding:10px; display:grid; gap:7px;">
                 <div style="background:#1c293f; border-radius:6px; padding:7px 9px; display:flex; justify-content:space-between; align-items:center;">
                   <span style="color:#a78bfa; font-weight:800; font-size:0.8rem;">● 야누스</span>
@@ -816,19 +732,13 @@
                   <span style="color:#38bdf8; font-weight:800; font-size:0.8rem;">● 파운틴</span>
                   <span class="fg-btn sm ring-blue">드래그 학습 (F9)</span>
                 </div>
-                <div style="font-size:0.73rem; color:#86efac; font-weight:700;">
-                  ✓ 남은 시간 숫자가 다를 때 2~3번 학습 추천!
-                </div>
+                <div style="font-size:0.73rem; color:#86efac; font-weight:700;">✓ 남은 시간 숫자가 다를 때 2~3번 학습 추천!</div>
               </div>
               <p class="step-desc">야누스·파운틴을 켠 상태에서 <kbd class="blue">F8</kbd>(야누스), <kbd class="blue">F9</kbd>(파운틴)를 눌러 각 아이콘을 <b>경계선 살짝 안쪽</b>으로 드래그합니다.</p>
             </div>
 
-            <!-- 알람 Step 3 -->
             <div class="step-card">
-              <div class="step-head">
-                <span class="callout-num blue">3</span>
-                <h3>대기 시간 · 일치 기준 맞추기</h3>
-              </div>
+              <div class="step-head"><span class="callout-num blue">3</span><h3>대기 시간 · 일치 기준 맞추기</h3></div>
               <div class="fg-mock" style="margin-top:0; padding:10px; display:grid; gap:7px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.77rem;">
                   <span style="color:#94a3b8;">사라진 후 알람 대기:</span>
@@ -848,7 +758,6 @@
             </div>
           </div>
 
-          <!-- 드래그 범위 O / X 시각 비교 가이드 -->
           <div style="margin-top:20px; padding-top:18px; border-top:1px solid var(--border);">
             <div class="guide-section-title">
               <span class="guide-tag" style="background:rgba(248,113,113,0.16); color:#fca5a5; border-color:rgba(248,113,113,0.45);">필독 · 정확도 핵심 팁</span>
@@ -857,7 +766,6 @@
             <p class="muted">드래그 영역에 <b>사냥터 배경</b>이나 <b>바깥 흰색/회색 사각 테두리</b>가 들어가면 버프가 사라져도 다른 버프 테두리를 오인식할 수 있습니다. 아래 그림처럼 <b>아이콘 경계선보다 1~2px 안쪽</b>을 드래그하세요.</p>
 
             <div class="ox-grid">
-              <!-- 올바른 예 (O) -->
               <div class="ox-box good">
                 <div class="ox-title good">⭕ 올바른 드래그 — 버프 아이콘 경계선 살짝 안쪽</div>
                 <svg viewBox="0 0 360 155" width="100%" style="display:block; background:#070c16; border-radius:8px;">
@@ -865,7 +773,6 @@
                   <circle cx="52" cy="36" r="24" fill="#1d2f4a" opacity="0.55"/>
                   <circle cx="315" cy="122" r="30" fill="#1d2f4a" opacity="0.55"/>
                   <text x="16" y="24" fill="#64748b" font-size="11">사냥터 배경</text>
-
                   <rect x="120" y="22" width="112" height="112" rx="8" fill="#1b263b" stroke="#cbd5e1" stroke-width="4"/>
                   <rect x="127" y="29" width="98" height="98" rx="4" fill="#2e1065"/>
                   <circle cx="176" cy="70" r="32" fill="#7c3aed" opacity="0.9"/>
@@ -873,9 +780,7 @@
                   <polygon points="176,34 185,62 212,70 185,78 176,106 167,78 140,70 167,62" fill="#f5f3ff" opacity="0.85"/>
                   <rect x="148" y="96" width="56" height="22" rx="4" fill="rgba(0,0,0,0.55)"/>
                   <text x="176" y="112" text-anchor="middle" fill="#fde047" font-size="16" font-weight="900">42</text>
-
                   <rect x="129" y="31" width="94" height="94" fill="rgba(74,222,190,0.08)" stroke="#4adebe" stroke-width="3" stroke-dasharray="6 4"/>
-
                   <line x1="226" y1="54" x2="262" y2="42" stroke="#4adebe" stroke-width="1.8"/>
                   <text x="266" y="40" fill="#4adebe" font-size="11.5" font-weight="800">테두리 안쪽!</text>
                   <text x="266" y="55" fill="#94a3b8" font-size="10">(1~2px 안쪽)</text>
@@ -886,7 +791,6 @@
                 </div>
               </div>
 
-              <!-- 잘못된 예 (X) -->
               <div class="ox-box bad">
                 <div class="ox-title bad">❌ 잘못된 드래그 — 테두리·배경까지 넓게 선택</div>
                 <svg viewBox="0 0 360 155" width="100%" style="display:block; background:#070c16; border-radius:8px;">
@@ -894,7 +798,6 @@
                   <circle cx="110" cy="40" r="24" fill="#1e3a5f" opacity="0.7"/>
                   <circle cx="242" cy="118" r="26" fill="#1e3a5f" opacity="0.7"/>
                   <text x="16" y="24" fill="#64748b" font-size="11">사냥터 배경</text>
-
                   <rect x="120" y="22" width="112" height="112" rx="8" fill="#1b263b" stroke="#cbd5e1" stroke-width="4"/>
                   <rect x="127" y="29" width="98" height="98" rx="4" fill="#2e1065"/>
                   <circle cx="176" cy="70" r="32" fill="#7c3aed" opacity="0.9"/>
@@ -902,9 +805,7 @@
                   <polygon points="176,34 185,62 212,70 185,78 176,106 167,78 140,70 167,62" fill="#f5f3ff" opacity="0.85"/>
                   <rect x="148" y="96" width="56" height="22" rx="4" fill="rgba(0,0,0,0.55)"/>
                   <text x="176" y="112" text-anchor="middle" fill="#fde047" font-size="16" font-weight="900">42</text>
-
                   <rect x="104" y="10" width="144" height="136" fill="rgba(248,113,113,0.1)" stroke="#f87171" stroke-width="3" stroke-dasharray="6 4"/>
-
                   <line x1="250" y1="42" x2="274" y2="38" stroke="#f87171" stroke-width="1.8"/>
                   <text x="278" y="37" fill="#fca5a5" font-size="11.5" font-weight="800">배경+테두리</text>
                   <text x="278" y="52" fill="#fca5a5" font-size="10">함께 찍힘!</text>
@@ -923,7 +824,6 @@
           </div>
         </div>
 
-        <!-- 섹션 4: 전체 단축키 및 안전한 종료 -->
         <div class="card guide-block" data-gsec="shortcut">
           <div class="guide-section-title">
             <span class="guide-tag">단축키 · 주의사항</span>
@@ -931,30 +831,12 @@
           </div>
 
           <div class="shortcut-grid">
-            <div class="shortcut-item">
-              <kbd>Ctrl + Alt + F8</kbd>
-              <div class="muted" style="margin-top:6px;">클릭 유지 포커스 <b>시작 / 중지</b></div>
-            </div>
-            <div class="shortcut-item">
-              <kbd>Ctrl + Alt + F9</kbd>
-              <div class="muted" style="margin-top:6px;">포커스 고정 <b>일시정지 / 재개</b></div>
-            </div>
-            <div class="shortcut-item">
-              <kbd>Ctrl + Alt + F10</kbd>
-              <div class="muted" style="margin-top:6px;">선택한 창 <b>항상 위 켜기 / 중지</b></div>
-            </div>
-            <div class="shortcut-item">
-              <kbd>Ctrl + Alt + F12</kbd>
-              <div class="muted" style="margin-top:6px;">FocusGuard <b>정상 종료</b></div>
-            </div>
-            <div class="shortcut-item">
-              <kbd class="blue">F7</kbd>
-              <div class="muted" style="margin-top:6px;">버프 <b>감시 영역 드래그 지정</b></div>
-            </div>
-            <div class="shortcut-item">
-              <kbd class="blue">F8</kbd> <kbd class="blue">F9</kbd>
-              <div class="muted" style="margin-top:6px;"><b>야누스(F8) · 파운틴(F9)</b> 아이콘 학습</div>
-            </div>
+            <div class="shortcut-item"><kbd>Ctrl + Alt + F8</kbd><div class="muted" style="margin-top:6px;">클릭 유지 포커스 <b>시작 / 중지</b></div></div>
+            <div class="shortcut-item"><kbd>Ctrl + Alt + F9</kbd><div class="muted" style="margin-top:6px;">포커스 고정 <b>일시정지 / 재개</b></div></div>
+            <div class="shortcut-item"><kbd>Ctrl + Alt + F10</kbd><div class="muted" style="margin-top:6px;">선택한 창 <b>항상 위 켜기 / 중지</b></div></div>
+            <div class="shortcut-item"><kbd>Ctrl + Alt + F12</kbd><div class="muted" style="margin-top:6px;">FocusGuard <b>정상 종료</b></div></div>
+            <div class="shortcut-item"><kbd class="blue">F7</kbd><div class="muted" style="margin-top:6px;">버프 <b>감시 영역 드래그 지정</b></div></div>
+            <div class="shortcut-item"><kbd class="blue">F8</kbd> <kbd class="blue">F9</kbd><div class="muted" style="margin-top:6px;"><b>야누스(F8) · 파운틴(F9)</b> 아이콘 학습</div></div>
           </div>
 
           <div class="warn-banner">
@@ -974,7 +856,7 @@
                 <input type="text" id="relVersion" required placeholder="예: v1.0.5" />
               </div>
               <div>
-                <label>배포 제목 (다운로드 파일명으로 자동 적용됩니다)</label>
+                <label>배포 제목 (영문/숫자 권장 · 다운로드 파일명으로 적용)</label>
                 <input type="text" id="relTitle" required placeholder="예: FocusGuard v1.0.5" />
               </div>
             </div>
@@ -987,7 +869,10 @@
         </div>
 
         <div class="card">
-          <h2>가입 회원 승인 관리</h2>
+          <h2>가입 회원 승인 및 닉네임·관리자 권한 관리</h2>
+          <p class="muted" style="margin-bottom: 12px;">
+            승인·대기·거절 상태 변경, 회원 닉네임 수정, 관리자 임명 및 해임을 여기서 바로 처리할 수 있습니다.
+          </p>
           <div style="overflow-x:auto;">
             <table>
               <thead>
@@ -995,8 +880,9 @@
                   <th>닉네임</th>
                   <th>이메일</th>
                   <th>상태</th>
+                  <th>역할</th>
                   <th>가입일</th>
-                  <th>권한 변경</th>
+                  <th>권한 · 정보 관리</th>
                 </tr>
               </thead>
               <tbody id="adminUsersBody"></tbody>
@@ -1006,7 +892,6 @@
       </div>
     </section>
 
-    <!-- 사이트 공통 하단 푸터 -->
     <footer class="site-footer">
       <div>FocusGuard 공식 배포 포털 · <span class="dev-credit">개발자YoonHae</span></div>
       <div>
@@ -1015,7 +900,7 @@
     </footer>
   </div>
 
-  <!-- 닉네임 변경 모달 -->
+  <!-- 본인 닉네임 변경 모달 -->
   <div id="nicknameModal" class="modal-backdrop hidden" onclick="if(event.target === this) closeNicknameModal()">
     <div class="modal-card">
       <h3>닉네임 변경</h3>
@@ -1026,6 +911,25 @@
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
           <button type="button" class="btn-secondary" onclick="closeNicknameModal()">취소</button>
           <button type="submit" class="btn-primary" id="saveNicknameBtn">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 관리자용 사용자 닉네임 변경 모달 -->
+  <div id="adminNickModal" class="modal-backdrop hidden" onclick="if(event.target === this) closeAdminNickModal()">
+    <div class="modal-card">
+      <h3>회원 닉네임 변경 (관리자)</h3>
+      <p class="muted" style="margin-bottom:12px; font-size:0.85rem;">선택한 회원의 닉네임을 변경하며 기존 피드백 작성자명도 함께 갱신합니다.</p>
+      <form onsubmit="handleAdminNicknameSubmit(event)">
+        <input type="hidden" id="adminTargetUserId" />
+        <label>대상 계정</label>
+        <div id="adminTargetUserInfo" class="muted" style="padding:8px 10px; background:var(--input); border:1px solid var(--border); border-radius:8px; margin-bottom:12px;"></div>
+        <label>새 닉네임</label>
+        <input type="text" id="adminNewNicknameInput" required minlength="2" maxlength="24" placeholder="변경할 닉네임 (2~24자)" />
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="button" class="btn-secondary" onclick="closeAdminNickModal()">취소</button>
+          <button type="submit" class="btn-primary" id="adminNickSubmitBtn">닉네임 저장</button>
         </div>
       </form>
     </div>
@@ -1043,6 +947,7 @@
     let currentUser = null;
     let currentProfile = null;
     let activeMainTab = "downloadTab";
+    let adminUsersCache = [];
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -1212,6 +1117,7 @@
         const { error: profErr } = await sb.from("profiles").update({ nickname: nextNick }).eq("id", currentUser.id);
         if (profErr) throw profErr;
         try { await sb.auth.updateUser({ data: { nickname: nextNick } }); } catch {}
+        try { await sb.from("feedbacks").update({ author_nickname: nextNick }).eq("user_id", currentUser.id); } catch {}
 
         currentProfile.nickname = nextNick;
         closeNicknameModal();
@@ -1224,15 +1130,77 @@
       }
     }
 
+    function openAdminNickModal(userId) {
+      const target = adminUsersCache.find(u => u.id === userId);
+      if (!target) return;
+      document.getElementById("adminTargetUserId").value = target.id;
+      document.getElementById("adminTargetUserInfo").textContent = `${target.nickname} (${target.email})`;
+      document.getElementById("adminNewNicknameInput").value = target.nickname || "";
+      document.getElementById("adminNickModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminNewNicknameInput").focus(), 50);
+    }
+
+    function closeAdminNickModal() {
+      document.getElementById("adminNickModal").classList.add("hidden");
+    }
+
+    async function handleAdminNicknameSubmit(e) {
+      e.preventDefault();
+      if (!currentProfile?.is_admin) return;
+
+      const userId = document.getElementById("adminTargetUserId").value;
+      const newNickname = document.getElementById("adminNewNicknameInput").value.trim();
+      if (newNickname.length < 2 || newNickname.length > 24) {
+        alert("닉네임은 2자 이상 24자 이하로 입력해 주세요.");
+        return;
+      }
+
+      const btn = document.getElementById("adminNickSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "저장 중...";
+
+      try {
+        const { data: updatedRow, error } = await sb
+          .from("profiles")
+          .update({ nickname: newNickname })
+          .eq("id", userId)
+          .select()
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!updatedRow) {
+          throw new Error("닉네임이 수정되지 않았습니다. Supabase profiles 관리자 수정 정책을 확인해 주세요.");
+        }
+
+        try {
+          await sb.from("feedbacks").update({ author_nickname: newNickname }).eq("user_id", userId);
+        } catch {}
+
+        if (currentUser && currentUser.id === userId) {
+          currentProfile = { ...currentProfile, nickname: updatedRow.nickname };
+        }
+
+        closeAdminNickModal();
+        showToast(`${updatedRow.email} 계정의 닉네임이 "${updatedRow.nickname}"(으)로 변경되었습니다.`);
+        renderUI();
+      } catch (err) {
+        alert("사용자 닉네임 변경 실패: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "닉네임 저장";
+      }
+    }
+
     function buildTitleDownloadName(title, filePath, version) {
       const extMatch = String(filePath || "").match(/(\.[a-zA-Z0-9]+)$/);
       const ext = extMatch ? extMatch[1] : ".exe";
-      const safeTitle = String(title || "").trim().replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
-      if (safeTitle) {
-        return safeTitle.toLowerCase().endsWith(ext.toLowerCase()) ? safeTitle : safeTitle + ext;
-      }
-      const safeVer = String(version || "v1.0.0").trim().replace(/[^a-zA-Z0-9._-]/g, "_");
-      return `FocusGuard_${safeVer}${ext}`;
+      const safeVer = String(version || "v1.0.0").trim().replace(/[^a-zA-Z0-9._-]/g, "");
+      const asciiTitle = String(title || "")
+        .replace(/[^a-zA-Z0-9._\-\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const baseName = asciiTitle || `FocusGuard_${safeVer}`;
+      return baseName.toLowerCase().endsWith(ext.toLowerCase()) ? baseName : baseName + ext;
     }
 
     function buildStorageKey(originalName, version) {
@@ -1417,18 +1385,23 @@
 
     async function loadAdminUsers() {
       const tbody = document.getElementById("adminUsersBody");
-      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: true });
-      if (!data) return;
-      tbody.innerHTML = data.map(u => `
+      const { data, error } = await sb.from("profiles").select("*").order("created_at", { ascending: true });
+      if (error || !data) return;
+
+      adminUsersCache = data;
+      tbody.innerHTML = adminUsersCache.map(u => `
         <tr>
-          <td>${escapeHtml(u.nickname)} ${u.is_admin ? `<span class="badge admin">관리자</span>` : ""}</td>
+          <td><strong>${escapeHtml(u.nickname)}</strong></td>
           <td>${escapeHtml(u.email)}</td>
           <td><span class="badge ${u.status}">${u.status}</span></td>
+          <td>${u.is_admin ? `<span class="badge admin">관리자</span>` : `<span class="badge">일반회원</span>`}</td>
           <td>${new Date(u.created_at).toLocaleDateString()}</td>
-          <td style="display:flex; gap:6px;">
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-primary btn-sm" onclick="setUserStatus('${u.id}', 'approved')">승인</button>
             <button class="btn-secondary btn-sm" onclick="setUserStatus('${u.id}', 'pending')">대기</button>
             <button class="btn-danger btn-sm" onclick="setUserStatus('${u.id}', 'rejected')">거절</button>
+            <button class="btn-secondary btn-sm" onclick="openAdminNickModal('${u.id}')">닉네임 변경</button>
+            <button class="btn-secondary btn-sm" onclick="toggleAdminRole('${u.id}', ${!!u.is_admin})">${u.is_admin ? "관리자 해제" : "관리자 지정"}</button>
           </td>
         </tr>
       `).join("");
@@ -1439,6 +1412,16 @@
       if (error) { alert("변경 실패: " + error.message); return; }
       showToast("회원 상태가 변경되었습니다.");
       loadAdminUsers();
+    }
+
+    async function toggleAdminRole(userId, currentlyAdmin) {
+      if (currentlyAdmin && userId === currentUser?.id) {
+        if (!confirm("본인 계정의 관리자 권한을 해제하시겠습니까?")) return;
+      }
+      const { error } = await sb.from("profiles").update({ is_admin: !currentlyAdmin }).eq("id", userId);
+      if (error) { alert("관리자 권한 변경 실패: " + error.message); return; }
+      showToast(!currentlyAdmin ? "관리자 권한이 부여되었습니다." : "관리자 권한이 해제되었습니다.");
+      await refreshSession();
     }
 
     function copyText(text) {
