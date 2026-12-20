@@ -164,6 +164,29 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { color: var(--muted); font-weight: 600; }
+    tr.user-row { cursor: pointer; transition: 0.12s; }
+    tr.user-row:hover { background: rgba(56, 189, 248, 0.06); }
+    tr.user-row.selected-user { background: rgba(74, 222, 190, 0.11); outline: 1px solid rgba(74, 222, 190, 0.45); }
+
+    /* 다운로드 이력 패널 */
+    .history-panel {
+      margin-top: 18px; background: #0b1220; border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px;
+    }
+    .history-summary-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px; margin: 12px 0 16px;
+    }
+    .history-stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .history-stat .label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .history-stat .val { font-size: 1.05rem; font-weight: 800; color: var(--accent); }
+    .prog-pill-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .prog-pill {
+      background: var(--card2); border: 1px solid #354763; color: var(--text);
+      padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    }
 
     /* =====================================================================
        시각 중심 사용설명서 (FocusGuard v1.0.1 실제 UI 기반 목업 & 다이어그램)
@@ -869,9 +892,9 @@
         </div>
 
         <div class="card">
-          <h2>가입 회원 승인 및 닉네임·관리자 권한 관리</h2>
+          <h2>가입 회원 승인 · 닉네임 · 관리자 권한 및 다운로드 이력</h2>
           <p class="muted" style="margin-bottom: 12px;">
-            승인·대기·거절 상태 변경, 회원 닉네임 수정, 관리자 임명 및 해임을 여기서 바로 처리할 수 있습니다.
+            회원 줄을 클릭하면 아래에서 <strong>어떤 프로그램을 언제 몇 번 다운로드했는지</strong> 상세 이력을 볼 수 있습니다.
           </p>
           <div style="overflow-x:auto;">
             <table>
@@ -881,12 +904,27 @@
                   <th>이메일</th>
                   <th>상태</th>
                   <th>역할</th>
+                  <th>다운로드</th>
                   <th>가입일</th>
                   <th>권한 · 정보 관리</th>
                 </tr>
               </thead>
               <tbody id="adminUsersBody"></tbody>
             </table>
+          </div>
+
+          <!-- 클릭한 유저의 다운로드 이력 상세 패널 -->
+          <div id="userDownloadHistoryPanel" class="history-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong style="font-size:1rem; color:var(--accent);" id="selectedHistoryTitle">유저 다운로드 이력</strong>
+                <div class="muted" style="font-size:0.82rem;" id="selectedHistorySub">위 목록에서 회원을 클릭하면 다운로드 기록이 표시됩니다.</div>
+              </div>
+              <button class="btn-secondary btn-sm" onclick="refreshAdminDownloadLogs()">이력 새로고침</button>
+            </div>
+            <div id="userDownloadHistoryBody" style="margin-top:10px;">
+              <p class="muted" style="font-size:0.86rem;">회원을 클릭해 주세요.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -935,11 +973,36 @@
     </div>
   </div>
 
+  <!-- 관리자용 피드백 상태/답변 모달 (드롭다운 복원) -->
+  <div id="feedbackStatusModal" class="modal-backdrop hidden" onclick="if(event.target === this) closeFeedbackStatusModal()">
+    <div class="modal-card">
+      <h3>피드백 상태 및 답변 관리</h3>
+      <form onsubmit="handleFeedbackStatusSubmit(event)">
+        <input type="hidden" id="adminTargetFeedbackId" />
+        <label>진행 상태 선택</label>
+        <select id="adminFeedbackStatusSelect">
+          <option value="접수됨">접수됨</option>
+          <option value="검토 중">검토 중</option>
+          <option value="개발 예정">개발 예정</option>
+          <option value="반영 완료">반영 완료</option>
+          <option value="보류">보류</option>
+        </select>
+        <label>개발자YoonHae 답변 (비워두면 삭제)</label>
+        <textarea id="adminFeedbackReplyInput" rows="3" placeholder="회원에게 표시할 답변을 입력하세요."></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="button" class="btn-secondary" onclick="closeFeedbackStatusModal()">취소</button>
+          <button type="submit" class="btn-primary" id="saveFeedbackStatusBtn">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     const SUPABASE_URL = "https://ibrbgawptprqbvjmmuxt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_q7REQTIHmEMT_gCiKBpfrA_RYDm6egY";
+    const LOCAL_DOWNLOAD_LOG_KEY = "focusguard_download_logs_v1";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -948,6 +1011,8 @@
     let currentProfile = null;
     let activeMainTab = "downloadTab";
     let adminUsersCache = [];
+    let downloadLogsCache = [];
+    let selectedHistoryUserId = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -960,6 +1025,23 @@
     function copyDiscordId() {
       navigator.clipboard.writeText("yoonhae.");
       showToast("디스코드 문의 ID (yoonhae.)가 복사되었습니다.");
+    }
+
+    function formatDateTime(isoStr) {
+      if (!isoStr) return "-";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr);
+      return d.toLocaleString("ko-KR", {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+
+    function formatDateOnly(isoStr) {
+      if (!isoStr) return "-";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr);
+      return d.toLocaleDateString("ko-KR");
     }
 
     function switchAuthMode(mode) {
@@ -1077,6 +1159,9 @@
         btn.classList.toggle("active", btn.dataset.tab === tabId);
       });
       document.getElementById("nicknameTabBtn").classList.remove("active");
+      if (tabId === "adminTab" && currentProfile?.is_admin) {
+        loadAdminUsers();
+      }
     }
 
     function filterGuide(section) {
@@ -1210,6 +1295,84 @@
       return `FocusGuard_${safeVer}_${Date.now()}${ext}`;
     }
 
+    function readLocalDownloadLogs() {
+      try {
+        const raw = localStorage.getItem(LOCAL_DOWNLOAD_LOG_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocalDownloadLog(entry) {
+      try {
+        const logs = readLocalDownloadLogs();
+        logs.unshift(entry);
+        localStorage.setItem(LOCAL_DOWNLOAD_LOG_KEY, JSON.stringify(logs.slice(0, 500)));
+      } catch {}
+    }
+
+    async function recordDownloadHistory(releaseItem, downloadName) {
+      const entry = {
+        id: "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        user_id: currentUser?.id || "",
+        user_email: currentUser?.email || "",
+        user_nickname: currentProfile?.nickname || currentUser?.email?.split("@")[0] || "회원",
+        release_id: releaseItem?.id ? String(releaseItem.id) : "",
+        version: releaseItem?.version || "",
+        title: releaseItem?.title || downloadName,
+        file_name: downloadName,
+        downloaded_at: new Date().toISOString()
+      };
+
+      writeLocalDownloadLog(entry);
+
+      try {
+        await sb.from("download_logs").insert({
+          user_id: entry.user_id,
+          user_email: entry.user_email,
+          user_nickname: entry.user_nickname,
+          release_id: entry.release_id,
+          version: entry.version,
+          title: entry.title,
+          file_name: entry.file_name,
+          downloaded_at: entry.downloaded_at
+        });
+      } catch {}
+    }
+
+    async function fetchAllDownloadLogs() {
+      const localLogs = readLocalDownloadLogs();
+      let remoteLogs = [];
+      try {
+        const { data, error } = await sb
+          .from("download_logs")
+          .select("*")
+          .order("downloaded_at", { ascending: false })
+          .limit(1000);
+        if (!error && Array.isArray(data)) {
+          remoteLogs = data;
+        }
+      } catch {}
+
+      const merged = [...remoteLogs];
+      const seenKeys = new Set(
+        remoteLogs.map(r => `${r.user_id}|${r.version}|${r.file_name}|${r.downloaded_at}`)
+      );
+
+      for (const l of localLogs) {
+        const key = `${l.user_id}|${l.version}|${l.file_name}|${l.downloaded_at}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          merged.push(l);
+        }
+      }
+
+      merged.sort((a, b) => new Date(b.downloaded_at) - new Date(a.downloaded_at));
+      return merged;
+    }
+
     async function loadReleases() {
       const container = document.getElementById("releaseListContainer");
       const { data, error } = await sb.from("releases").select("*").order("created_at", { ascending: false });
@@ -1217,6 +1380,9 @@
         container.innerHTML = `<p class="muted">아직 등록된 배포 파일이 없습니다. 관리자가 첫 버전을 업로드하면 여기에 표시됩니다.</p>`;
         return;
       }
+      window._releasesMap = {};
+      data.forEach(r => { window._releasesMap[String(r.id)] = r; });
+
       container.innerHTML = data.map((r, idx) => `
         <div class="release-box">
           <div style="flex:1; min-width:240px;">
@@ -1224,12 +1390,13 @@
               <span class="badge approved">${escapeHtml(r.version)}</span>
               ${idx === 0 ? `<span class="badge admin">최신</span>` : ""}
               <strong>${escapeHtml(r.title)}</strong>
+              <span class="muted" style="font-size:0.8rem;">· 업데이트일: ${escapeHtml(formatDateOnly(r.created_at))}</span>
             </div>
             <pre class="muted" style="white-space:pre-wrap; font-family:inherit; margin-top:6px;">${escapeHtml(r.notes)}</pre>
             ${r.sha256 ? `<div class="hash-box">SHA-256: ${escapeHtml(r.sha256)}</div>` : ""}
           </div>
           <div style="display:flex; flex-direction:column; gap:8px;">
-            <button class="btn-primary" onclick="downloadRelease(${JSON.stringify(r.file_path).replace(/"/g, "&quot;")}, ${JSON.stringify(r.title).replace(/"/g, "&quot;")}, ${JSON.stringify(r.version).replace(/"/g, "&quot;")})">다운로드</button>
+            <button class="btn-primary" onclick="downloadReleaseById('${escapeHtml(String(r.id))}')">다운로드</button>
             ${r.sha256 ? `<button class="btn-secondary btn-sm" onclick="copyText('${escapeHtml(r.sha256)}')">해시 복사</button>` : ""}
             ${currentProfile && currentProfile.is_admin ? `<button class="btn-danger btn-sm" onclick="deleteRelease(${r.id}, ${JSON.stringify(r.file_path).replace(/"/g, "&quot;")})">배포 삭제</button>` : ""}
           </div>
@@ -1237,7 +1404,16 @@
       `).join("");
     }
 
-    async function downloadRelease(filePath, title, version) {
+    async function downloadReleaseById(releaseId) {
+      const r = window._releasesMap?.[String(releaseId)];
+      if (!r) {
+        alert("배포 정보를 찾을 수 없습니다.");
+        return;
+      }
+      await downloadRelease(r.file_path, r.title, r.version, r);
+    }
+
+    async function downloadRelease(filePath, title, version, releaseObj = null) {
       showToast("보안 다운로드 링크를 생성하는 중...");
       const downloadName = buildTitleDownloadName(title, filePath, version);
       const { data, error } = await sb.storage.from("releases").createSignedUrl(filePath, 60, {
@@ -1247,12 +1423,22 @@
         alert("다운로드 권한이 없거나 파일을 찾을 수 없습니다: " + (error ? error.message : ""));
         return;
       }
+
+      await recordDownloadHistory(
+        releaseObj || { id: "", version: version || "", title: title || downloadName },
+        downloadName
+      );
+
       const a = document.createElement("a");
       a.href = data.signedUrl;
       a.download = downloadName;
       document.body.appendChild(a);
       a.click();
       a.remove();
+
+      if (currentProfile?.is_admin && activeMainTab === "adminTab") {
+        await refreshAdminDownloadLogs();
+      }
     }
 
     async function deleteRelease(id, filePath) {
@@ -1336,6 +1522,9 @@
         container.innerHTML = `<p class="muted">아직 등록된 피드백이 없습니다. 첫 번째 의견을 남겨보세요!</p>`;
         return;
       }
+      window._feedbacksMap = {};
+      data.forEach(fb => { window._feedbacksMap[String(fb.id)] = fb; });
+
       container.innerHTML = data.map(fb => {
         const votes = fb.votes || [];
         const voted = votes.includes(currentUser.id);
@@ -1356,13 +1545,59 @@
               ${fb.admin_reply ? `<div class="admin-reply"><strong>개발자YoonHae 답변:</strong> ${escapeHtml(fb.admin_reply)}</div>` : ""}
               ${currentProfile.is_admin ? `
                 <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                  <button class="btn-secondary btn-sm" onclick="updateFeedbackAdmin(${fb.id}, ${JSON.stringify(fb.status).replace(/"/g, "&quot;")}, ${JSON.stringify(fb.admin_reply || "").replace(/"/g, "&quot;")})">상태 / 답변 관리</button>
+                  <button class="btn-secondary btn-sm" onclick="openFeedbackStatusModal('${escapeHtml(String(fb.id))}')">상태 / 답변 관리</button>
                 </div>
               ` : ""}
             </div>
           </div>
         `;
       }).join("");
+    }
+
+    function openFeedbackStatusModal(feedbackId) {
+      const fb = window._feedbacksMap?.[String(feedbackId)];
+      if (!fb) return;
+      document.getElementById("adminTargetFeedbackId").value = fb.id;
+      const sel = document.getElementById("adminFeedbackStatusSelect");
+      const allowed = ["접수됨", "검토 중", "개발 예정", "반영 완료", "보류"];
+      if (!allowed.includes(fb.status)) {
+        const opt = document.createElement("option");
+        opt.value = fb.status;
+        opt.textContent = fb.status;
+        sel.appendChild(opt);
+      }
+      sel.value = fb.status || "접수됨";
+      document.getElementById("adminFeedbackReplyInput").value = fb.admin_reply || "";
+      document.getElementById("feedbackStatusModal").classList.remove("hidden");
+    }
+
+    function closeFeedbackStatusModal() {
+      document.getElementById("feedbackStatusModal").classList.add("hidden");
+    }
+
+    async function handleFeedbackStatusSubmit(e) {
+      e.preventDefault();
+      if (!currentProfile?.is_admin) return;
+      const id = Number(document.getElementById("adminTargetFeedbackId").value);
+      const newStatus = document.getElementById("adminFeedbackStatusSelect").value;
+      const newReply = document.getElementById("adminFeedbackReplyInput").value.trim();
+
+      const btn = document.getElementById("saveFeedbackStatusBtn");
+      btn.disabled = true;
+      try {
+        const { error } = await sb
+          .from("feedbacks")
+          .update({ status: newStatus, admin_reply: newReply || null })
+          .eq("id", id);
+        if (error) throw error;
+        closeFeedbackStatusModal();
+        showToast("피드백 상태가 업데이트되었습니다.");
+        loadFeedbacks();
+      } catch (err) {
+        alert("피드백 수정 실패: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function toggleVote(id, votes) {
@@ -1373,38 +1608,138 @@
       loadFeedbacks();
     }
 
-    async function updateFeedbackAdmin(id, currentStatus, currentReply) {
-      const newStatus = prompt("진행 상태를 입력하세요 (예: 검토 중, 개발 예정, 반영 완료, 보류):", currentStatus);
-      if (newStatus === null) return;
-      const newReply = prompt("회원에게 표시할 답변을 입력하세요 (비워두면 삭제):", currentReply);
-      if (newReply === null) return;
-      await sb.from("feedbacks").update({ status: newStatus.trim() || currentStatus, admin_reply: newReply.trim() || null }).eq("id", id);
-      showToast("피드백 상태가 업데이트되었습니다.");
-      loadFeedbacks();
-    }
-
     async function loadAdminUsers() {
       const tbody = document.getElementById("adminUsersBody");
       const { data, error } = await sb.from("profiles").select("*").order("created_at", { ascending: true });
       if (error || !data) return;
 
       adminUsersCache = data;
-      tbody.innerHTML = adminUsersCache.map(u => `
+      downloadLogsCache = await fetchAllDownloadLogs();
+
+      const countByUser = {};
+      for (const log of downloadLogsCache) {
+        const uid = String(log.user_id || "");
+        if (!uid) continue;
+        countByUser[uid] = (countByUser[uid] || 0) + 1;
+      }
+
+      tbody.innerHTML = adminUsersCache.map(u => {
+        const totalDl = countByUser[String(u.id)] || 0;
+        const isSelected = String(selectedHistoryUserId) === String(u.id);
+        return `
+          <tr class="user-row ${isSelected ? "selected-user" : ""}" onclick="selectUserForDownloadHistory('${u.id}')">
+            <td><strong>${escapeHtml(u.nickname)}</strong></td>
+            <td>${escapeHtml(u.email)}</td>
+            <td><span class="badge ${u.status}">${u.status}</span></td>
+            <td>${u.is_admin ? `<span class="badge admin">관리자</span>` : `<span class="badge">일반회원</span>`}</td>
+            <td><span class="badge ${totalDl > 0 ? "approved" : ""}">${totalDl}회</span></td>
+            <td>${escapeHtml(formatDateOnly(u.created_at))}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;" onclick="event.stopPropagation()">
+              <button class="btn-primary btn-sm" onclick="setUserStatus('${u.id}', 'approved')">승인</button>
+              <button class="btn-secondary btn-sm" onclick="setUserStatus('${u.id}', 'pending')">대기</button>
+              <button class="btn-danger btn-sm" onclick="setUserStatus('${u.id}', 'rejected')">거절</button>
+              <button class="btn-secondary btn-sm" onclick="openAdminNickModal('${u.id}')">닉네임 변경</button>
+              <button class="btn-secondary btn-sm" onclick="toggleAdminRole('${u.id}', ${!!u.is_admin})">${u.is_admin ? "관리자 해제" : "관리자 지정"}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      if (selectedHistoryUserId) {
+        renderUserDownloadHistory(selectedHistoryUserId);
+      }
+    }
+
+    async function selectUserForDownloadHistory(userId) {
+      selectedHistoryUserId = userId;
+      document.querySelectorAll("tr.user-row").forEach(tr => {
+        tr.classList.toggle("selected-user", tr.getAttribute("onclick")?.includes(`'${userId}'`));
+      });
+      if (!downloadLogsCache.length) {
+        downloadLogsCache = await fetchAllDownloadLogs();
+      }
+      renderUserDownloadHistory(userId);
+    }
+
+    async function refreshAdminDownloadLogs() {
+      downloadLogsCache = await fetchAllDownloadLogs();
+      await loadAdminUsers();
+      if (selectedHistoryUserId) {
+        renderUserDownloadHistory(selectedHistoryUserId);
+      }
+      showToast("다운로드 이력을 새로고침했습니다.");
+    }
+
+    function renderUserDownloadHistory(userId) {
+      const user = adminUsersCache.find(u => String(u.id) === String(userId));
+      const titleEl = document.getElementById("selectedHistoryTitle");
+      const subEl = document.getElementById("selectedHistorySub");
+      const bodyEl = document.getElementById("userDownloadHistoryBody");
+
+      const userLogs = downloadLogsCache.filter(l => String(l.user_id) === String(userId));
+      const displayNick = user?.nickname || userLogs[0]?.user_nickname || "회원";
+      const displayEmail = user?.email || userLogs[0]?.user_email || "";
+
+      titleEl.textContent = `${displayNick} · 다운로드 이력`;
+      subEl.textContent = displayEmail ? `${displayEmail} (총 ${userLogs.length}회 다운로드)` : `총 ${userLogs.length}회 다운로드`;
+
+      if (userLogs.length === 0) {
+        bodyEl.innerHTML = `<p class="muted" style="font-size:0.86rem;">아직 다운로드한 기록이 없습니다.</p>`;
+        return;
+      }
+
+      const byProgram = {};
+      for (const l of userLogs) {
+        const key = `${l.title || l.file_name || "FocusGuard"} (${l.version || "-"})`;
+        byProgram[key] = (byProgram[key] || 0) + 1;
+      }
+
+      const lastDownloaded = formatDateTime(userLogs[0].downloaded_at);
+      const programSummaryHtml = Object.entries(byProgram)
+        .map(([prog, cnt]) => `<span class="prog-pill">${escapeHtml(prog)} · <strong>${cnt}회</strong></span>`)
+        .join("");
+
+      const rowsHtml = userLogs.map((l, idx) => `
         <tr>
-          <td><strong>${escapeHtml(u.nickname)}</strong></td>
-          <td>${escapeHtml(u.email)}</td>
-          <td><span class="badge ${u.status}">${u.status}</span></td>
-          <td>${u.is_admin ? `<span class="badge admin">관리자</span>` : `<span class="badge">일반회원</span>`}</td>
-          <td>${new Date(u.created_at).toLocaleDateString()}</td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-primary btn-sm" onclick="setUserStatus('${u.id}', 'approved')">승인</button>
-            <button class="btn-secondary btn-sm" onclick="setUserStatus('${u.id}', 'pending')">대기</button>
-            <button class="btn-danger btn-sm" onclick="setUserStatus('${u.id}', 'rejected')">거절</button>
-            <button class="btn-secondary btn-sm" onclick="openAdminNickModal('${u.id}')">닉네임 변경</button>
-            <button class="btn-secondary btn-sm" onclick="toggleAdminRole('${u.id}', ${!!u.is_admin})">${u.is_admin ? "관리자 해제" : "관리자 지정"}</button>
-          </td>
+          <td>${userLogs.length - idx}</td>
+          <td><strong>${escapeHtml(l.title || l.file_name || "FocusGuard")}</strong></td>
+          <td><span class="badge approved">${escapeHtml(l.version || "-")}</span></td>
+          <td style="font-family:Consolas, monospace; font-size:0.82rem; color:var(--muted);">${escapeHtml(l.file_name || "-")}</td>
+          <td>${escapeHtml(formatDateTime(l.downloaded_at))}</td>
         </tr>
       `).join("");
+
+      bodyEl.innerHTML = `
+        <div class="history-summary-grid">
+          <div class="history-stat">
+            <div class="label">총 다운로드 횟수</div>
+            <div class="val">${userLogs.length}회</div>
+          </div>
+          <div class="history-stat">
+            <div class="label">다운로드한 프로그램 종류</div>
+            <div class="val" style="color:var(--blue);">${Object.keys(byProgram).length}종</div>
+          </div>
+          <div class="history-stat">
+            <div class="label">최근 다운로드 일시</div>
+            <div class="val" style="font-size:0.9rem; color:var(--text);">${escapeHtml(lastDownloaded)}</div>
+          </div>
+        </div>
+        <div class="prog-pill-wrap">${programSummaryHtml}</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>프로그램명</th>
+                <th>버전</th>
+                <th>저장 파일명</th>
+                <th>다운로드 일시</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
     }
 
     async function setUserStatus(userId, status) {
