@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FocusGuard · 공식 배포 및 피드백 포털</title>
+  <title>FocusGuard · 공식 배포 및 피드백 포털 · 개발자YoonHae</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -31,7 +31,7 @@
       line-height: 1.6;
       min-height: 100vh;
     }
-    .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 72px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 56px; }
 
     /* 헤더 */
     header {
@@ -46,6 +46,15 @@
     }
     .brand h1 { font-size: 1.45rem; letter-spacing: 0.06em; color: var(--accent); }
     .brand p { font-size: 0.85rem; color: var(--muted); }
+    .brand-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .discord-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(88, 101, 242, 0.14); color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .discord-pill:hover { background: rgba(88, 101, 242, 0.25); color: #ffffff; }
     .user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .badge {
@@ -202,9 +211,6 @@
     .fg-mock-card.hl-blue {
       border-color: var(--blue); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
     }
-    .fg-mock-card.hl-amber {
-      border-color: var(--amber); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
-    }
 
     .fg-btn {
       display: inline-flex; align-items: center; justify-content: center;
@@ -310,6 +316,14 @@
     }
     .warn-banner strong { color: var(--warn); }
 
+    /* 하단 푸터 */
+    .site-footer {
+      margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; font-size: 0.85rem; color: var(--muted);
+    }
+    .site-footer .dev-credit { color: var(--accent); font-weight: 700; }
+
     /* 모달 */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(4, 8, 16, 0.72);
@@ -343,7 +357,10 @@
         </div>
         <div>
           <h1>FOCUSGUARD</h1>
-          <p>승인 회원 전용 배포 및 업데이트 피드백 포털</p>
+          <div class="brand-meta">
+            <p>승인 회원 전용 배포 및 업데이트 피드백 포털 · <strong style="color:var(--accent);">개발자YoonHae</strong></p>
+            <span class="discord-pill" onclick="copyDiscordId()" title="클릭하면 디스코드 ID가 복사됩니다">문의: 디스코드 yoonhae.</span>
+          </div>
         </div>
       </div>
       <div class="user-bar" id="userBar"></div>
@@ -352,7 +369,7 @@
     <!-- 1. 비로그인 화면 (메이플 유저 타겟 랜딩 + 로그인/가입) -->
     <section id="authSection" class="auth-grid">
       <div class="card">
-        <div class="hero-pill">MAPLE MULTITASKING UTILITY · CLOSED BETA</div>
+        <div class="hero-pill">MAPLE MULTITASKING UTILITY · 개발자YoonHae</div>
         <h2 class="hero-title" style="display:block;">사냥 끊김 없이 <span>영상 보고, 톡하고</span>,<br/>야누스·파운틴 타이밍까지 챙기세요</h2>
         <p class="muted">
           FocusGuard는 메이플스토리 창에 키보드 조작을 고정한 채로 유튜브·디스코드·브라우저를 마우스로 편하게 조작할 수 있고, 설치기(야누스·파운틴)가 사라지면 음성으로 바로 알려주는 전용 유틸리티입니다.
@@ -361,7 +378,6 @@
         <!-- 3초 이해 미니 다이어그램 -->
         <div style="margin-top:16px; background:#0b1220; border:1px solid var(--border); border-radius:12px; padding:14px;">
           <svg viewBox="0 0 600 132" width="100%" style="display:block;">
-            <!-- 왼쪽: 메이플 창 -->
             <rect x="8" y="14" width="176" height="104" rx="10" fill="#151f31" stroke="#4adebe" stroke-width="2"/>
             <text x="96" y="42" text-anchor="middle" fill="#4adebe" font-size="13" font-weight="800">MapleStory 창</text>
             <text x="96" y="66" text-anchor="middle" fill="#edf2fa" font-size="11.5">키보드 입력 계속 유지</text>
@@ -369,28 +385,23 @@
             <rect x="34" y="96" width="124" height="14" rx="4" fill="rgba(74,222,190,0.16)"/>
             <text x="96" y="106" text-anchor="middle" fill="#4adebe" font-size="9.5" font-weight="700">포커스 고정 대상</text>
 
-            <!-- 화살표 1 -->
             <line x1="190" y1="66" x2="218" y2="66" stroke="#4adebe" stroke-width="2" stroke-dasharray="4 3"/>
             <polygon points="218,61 227,66 218,71" fill="#4adebe"/>
 
-            <!-- 가운데: FocusGuard -->
             <rect x="232" y="22" width="136" height="88" rx="10" fill="#1c293f" stroke="#38bdf8" stroke-width="1.8"/>
             <text x="300" y="50" text-anchor="middle" fill="#edf2fa" font-size="13" font-weight="800">FocusGuard</text>
             <text x="300" y="72" text-anchor="middle" fill="#4adebe" font-size="10.5">클릭 포커스 유지</text>
             <text x="300" y="90" text-anchor="middle" fill="#38bdf8" font-size="10.5">야누스·파운틴 알람</text>
 
-            <!-- 화살표 2 -->
             <line x1="374" y1="44" x2="404" y2="44" stroke="#94a3b8" stroke-width="1.8"/>
             <polygon points="404,39 413,44 404,49" fill="#94a3b8"/>
             <line x1="374" y1="88" x2="404" y2="88" stroke="#f59e0b" stroke-width="1.8"/>
             <polygon points="404,83 413,88 404,93" fill="#f59e0b"/>
 
-            <!-- 오른쪽 상단: 유튜브/웹 -->
             <rect x="418" y="14" width="174" height="48" rx="8" fill="#151f31" stroke="#33435e" stroke-width="1.5"/>
             <text x="505" y="34" text-anchor="middle" fill="#edf2fa" font-size="11.5" font-weight="700">유튜브 · 웹 (체크 X)</text>
             <text x="505" y="51" text-anchor="middle" fill="#94a3b8" font-size="10">클릭해도 게임 조작 유지</text>
 
-            <!-- 오른쪽 하단: 디스코드/톡 -->
             <rect x="418" y="70" width="174" height="48" rx="8" fill="#151f31" stroke="#f59e0b" stroke-width="1.5"/>
             <text x="505" y="90" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">디코 · 카톡 (예외 체크 ☑)</text>
             <text x="505" y="107" text-anchor="middle" fill="#94a3b8" font-size="10">클릭할 때만 채팅 입력 허용</text>
@@ -411,6 +422,11 @@
             <p>버프창을 드래그해 학습해 두면 설치기가 사라졌을 때 음성/비프음으로 알려줍니다.</p>
           </div>
         </div>
+
+        <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.82rem;">
+          <span style="color:var(--accent); font-weight:700;">개발자YoonHae</span>
+          <span class="discord-pill" onclick="copyDiscordId()">문의: 디스코드 yoonhae.</span>
+        </div>
       </div>
 
       <div class="card">
@@ -430,7 +446,8 @@
           <button type="submit" class="btn-primary" style="width:100%;" id="authSubmitBtn">로그인</button>
         </form>
         <p class="muted" style="margin-top:12px; font-size:0.82rem;">
-          * 회원가입 후 관리자 승인이 완료되면 최신 FocusGuard 다운로드와 상세 사용설명서를 바로 이용할 수 있습니다.
+          * 회원가입 후 <strong>개발자YoonHae</strong> 승인이 완료되면 최신 FocusGuard 다운로드와 상세 사용설명서를 바로 이용할 수 있습니다.<br/>
+          * 승인 및 이용 문의: <span style="color:#c7d2fe; cursor:pointer; text-decoration:underline;" onclick="copyDiscordId()">디스코드 yoonhae.</span>
         </p>
       </div>
     </section>
@@ -450,15 +467,21 @@
         <div id="pendingNotice" class="card hidden">
           <h2 style="color:var(--warn);">승인 대기 중입니다</h2>
           <p class="muted">
-            회원가입 신청이 정상 접수되었습니다. 관리자가 계정을 승인하면 이 화면에서 최신 FocusGuard 실행 파일과 해시 정보를 바로 다운로드할 수 있습니다.
+            회원가입 신청이 정상 접수되었습니다. <strong>개발자YoonHae</strong>가 계정을 승인하면 이 화면에서 최신 FocusGuard 실행 파일과 해시 정보를 바로 다운로드할 수 있습니다.
           </p>
+          <div style="margin-top:12px;">
+            <span class="discord-pill" onclick="copyDiscordId()">빠른 승인 문의: 디스코드 yoonhae.</span>
+          </div>
         </div>
 
         <div id="rejectedNotice" class="card hidden">
           <h2 style="color:var(--danger);">접근이 제한된 계정입니다</h2>
           <p class="muted">
-            현재 계정은 클로즈 베타 다운로드 권한이 승인되지 않았습니다. 문의 사항은 배포자에게 전달해 주세요.
+            현재 계정은 클로즈 베타 다운로드 권한이 승인되지 않았습니다. 문의 사항은 아래 디스코드로 전달해 주세요.
           </p>
+          <div style="margin-top:12px;">
+            <span class="discord-pill" onclick="copyDiscordId()">문의: 디스코드 yoonhae.</span>
+          </div>
         </div>
 
         <div id="approvedDownloadArea" class="hidden">
@@ -470,7 +493,7 @@
           </div>
 
           <div class="card">
-            <h2>빠른 시작 & 핵심 단축키</h2>
+            <h2>빠른 시작 &amp; 핵심 단축키</h2>
             <p class="muted">다운로드한 실행 파일을 실행한 뒤 관리자 권한(예)을 허용하세요. 자세한 그림 가이드는 상단 <strong>사용설명서</strong> 탭에서 볼 수 있습니다.</p>
             <div class="shortcut-grid">
               <div class="shortcut-item"><kbd>Ctrl + Alt + F8</kbd><div class="muted" style="margin-top:6px;">클릭 유지 포커스 시작 / 중지</div></div>
@@ -539,7 +562,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; padding:4px 2px;">
               <div>
                 <div style="font-size:1.15rem; font-weight:900; color:#4adebe; letter-spacing:0.04em;">FOCUSGUARD v1.0.1</div>
-                <div style="font-size:0.75rem; color:#94a3b8;">창 선택 · 클릭 포커스 유지 · 야누스 파운틴 재설치 알람</div>
+                <div style="font-size:0.75rem; color:#94a3b8;">창 선택 · 클릭 포커스 유지 · 야누스 파운틴 재설치 알람 · 개발자YoonHae</div>
               </div>
               <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
                 <div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:#dce6f4;">
@@ -637,6 +660,12 @@
                   </div>
                 </div>
               </div>
+            </div>
+
+            <!-- 프로그램 하단 크레딧 목업 -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding:0 2px; font-size:0.74rem;">
+              <span style="color:#4adebe; font-weight:700;">FocusGuard · 개발자YoonHae</span>
+              <span style="color:#94a3b8; font-weight:700;">문의: 디스코드 yoonhae.</span>
             </div>
           </div>
 
@@ -819,7 +848,7 @@
             </div>
           </div>
 
-          <!-- ★ 가장 중요한 드래그 범위 O / X 시각 비교 가이드 ★ -->
+          <!-- 드래그 범위 O / X 시각 비교 가이드 -->
           <div style="margin-top:20px; padding-top:18px; border-top:1px solid var(--border);">
             <div class="guide-section-title">
               <span class="guide-tag" style="background:rgba(248,113,113,0.16); color:#fca5a5; border-color:rgba(248,113,113,0.45);">필독 · 정확도 핵심 팁</span>
@@ -832,27 +861,21 @@
               <div class="ox-box good">
                 <div class="ox-title good">⭕ 올바른 드래그 — 버프 아이콘 경계선 살짝 안쪽</div>
                 <svg viewBox="0 0 360 155" width="100%" style="display:block; background:#070c16; border-radius:8px;">
-                  <!-- 사냥터 배경 표현 -->
                   <rect x="0" y="0" width="360" height="155" fill="#101a2c"/>
                   <circle cx="52" cy="36" r="24" fill="#1d2f4a" opacity="0.55"/>
                   <circle cx="315" cy="122" r="30" fill="#1d2f4a" opacity="0.55"/>
                   <text x="16" y="24" fill="#64748b" font-size="11">사냥터 배경</text>
 
-                  <!-- 버프 아이콘 외곽 테두리 (회색/밝은 테두리) -->
                   <rect x="120" y="22" width="112" height="112" rx="8" fill="#1b263b" stroke="#cbd5e1" stroke-width="4"/>
-                  <!-- 아이콘 내부 그림 (야누스 보라 문양 표현) -->
                   <rect x="127" y="29" width="98" height="98" rx="4" fill="#2e1065"/>
                   <circle cx="176" cy="70" r="32" fill="#7c3aed" opacity="0.9"/>
                   <circle cx="176" cy="70" r="19" fill="#c4b5fd" opacity="0.85"/>
                   <polygon points="176,34 185,62 212,70 185,78 176,106 167,78 140,70 167,62" fill="#f5f3ff" opacity="0.85"/>
-                  <!-- 잔존 시간 숫자 -->
                   <rect x="148" y="96" width="56" height="22" rx="4" fill="rgba(0,0,0,0.55)"/>
                   <text x="176" y="112" text-anchor="middle" fill="#fde047" font-size="16" font-weight="900">42</text>
 
-                  <!-- 올바른 드래그 점선 (경계선 살짝 안쪽!) -->
                   <rect x="129" y="31" width="94" height="94" fill="rgba(74,222,190,0.08)" stroke="#4adebe" stroke-width="3" stroke-dasharray="6 4"/>
 
-                  <!-- 안내선 -->
                   <line x1="226" y1="54" x2="262" y2="42" stroke="#4adebe" stroke-width="1.8"/>
                   <text x="266" y="40" fill="#4adebe" font-size="11.5" font-weight="800">테두리 안쪽!</text>
                   <text x="266" y="55" fill="#94a3b8" font-size="10">(1~2px 안쪽)</text>
@@ -867,15 +890,12 @@
               <div class="ox-box bad">
                 <div class="ox-title bad">❌ 잘못된 드래그 — 테두리·배경까지 넓게 선택</div>
                 <svg viewBox="0 0 360 155" width="100%" style="display:block; background:#070c16; border-radius:8px;">
-                  <!-- 사냥터 배경 표현 -->
                   <rect x="0" y="0" width="360" height="155" fill="#101a2c"/>
                   <circle cx="110" cy="40" r="24" fill="#1e3a5f" opacity="0.7"/>
                   <circle cx="242" cy="118" r="26" fill="#1e3a5f" opacity="0.7"/>
                   <text x="16" y="24" fill="#64748b" font-size="11">사냥터 배경</text>
 
-                  <!-- 버프 아이콘 외곽 테두리 -->
                   <rect x="120" y="22" width="112" height="112" rx="8" fill="#1b263b" stroke="#cbd5e1" stroke-width="4"/>
-                  <!-- 아이콘 내부 그림 -->
                   <rect x="127" y="29" width="98" height="98" rx="4" fill="#2e1065"/>
                   <circle cx="176" cy="70" r="32" fill="#7c3aed" opacity="0.9"/>
                   <circle cx="176" cy="70" r="19" fill="#c4b5fd" opacity="0.85"/>
@@ -883,10 +903,8 @@
                   <rect x="148" y="96" width="56" height="22" rx="4" fill="rgba(0,0,0,0.55)"/>
                   <text x="176" y="112" text-anchor="middle" fill="#fde047" font-size="16" font-weight="900">42</text>
 
-                  <!-- 잘못된 드래그 점선 (배경 + 바깥 테두리 포함) -->
                   <rect x="104" y="10" width="144" height="136" fill="rgba(248,113,113,0.1)" stroke="#f87171" stroke-width="3" stroke-dasharray="6 4"/>
 
-                  <!-- 안내선 -->
                   <line x1="250" y1="42" x2="274" y2="38" stroke="#f87171" stroke-width="1.8"/>
                   <text x="278" y="37" fill="#fca5a5" font-size="11.5" font-weight="800">배경+테두리</text>
                   <text x="278" y="52" fill="#fca5a5" font-size="10">함께 찍힘!</text>
@@ -987,6 +1005,14 @@
         </div>
       </div>
     </section>
+
+    <!-- 사이트 공통 하단 푸터 -->
+    <footer class="site-footer">
+      <div>FocusGuard 공식 배포 포털 · <span class="dev-credit">개발자YoonHae</span></div>
+      <div>
+        <span class="discord-pill" onclick="copyDiscordId()" title="클릭하면 디스코드 ID가 복사됩니다">문의: 디스코드 yoonhae.</span>
+      </div>
+    </footer>
   </div>
 
   <!-- 닉네임 변경 모달 -->
@@ -1024,6 +1050,11 @@
       el.style.display = "block";
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function copyDiscordId() {
+      navigator.clipboard.writeText("yoonhae.");
+      showToast("디스코드 문의 ID (yoonhae.)가 복사되었습니다.");
     }
 
     function switchAuthMode(mode) {
@@ -1354,7 +1385,7 @@
                 <span class="muted" style="font-size:0.8rem;">· ${escapeHtml(fb.author_nickname)}</span>
               </div>
               <p class="muted" style="white-space:pre-wrap;">${escapeHtml(fb.content)}</p>
-              ${fb.admin_reply ? `<div class="admin-reply"><strong>개발자 답변:</strong> ${escapeHtml(fb.admin_reply)}</div>` : ""}
+              ${fb.admin_reply ? `<div class="admin-reply"><strong>개발자YoonHae 답변:</strong> ${escapeHtml(fb.admin_reply)}</div>` : ""}
               ${currentProfile.is_admin ? `
                 <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
                   <button class="btn-secondary btn-sm" onclick="updateFeedbackAdmin(${fb.id}, ${JSON.stringify(fb.status).replace(/"/g, "&quot;")}, ${JSON.stringify(fb.admin_reply || "").replace(/"/g, "&quot;")})">상태 / 답변 관리</button>
